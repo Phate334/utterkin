@@ -1,0 +1,52 @@
+services:
+  # app:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   ports:
+  #     - "8080:8080"
+  #   user: "1000:1000"
+  #   environment:
+  #     ASR_API_BASE: http://asr:8000/v1
+  #     ASR_MODEL: deepdml/faster-whisper-large-v3-turbo-ct2
+  #     TRANSLATE_API_BASE: http://llm:8080/v1
+  #     TRANSLATE_MODEL: CohereLabs/tiny-aya-water-GGUF
+  #   depends_on:
+  #     - asr
+  #     - llm
+
+  # asr:
+  #   image: ghcr.io/speaches-ai/speaches:0.8.3-cuda
+  #   volumes:
+  #     - asr-cache:/home/ubuntu/.cache/huggingface/hub
+  #   environment:
+  #     LOG_LEVEL: info
+  #     ENABLE_UI: false
+  #     PRELOAD_MODELS: '["deepdml/faster-whisper-large-v3-turbo-ct2"]'
+  #   ports:
+  #     - 8070:8000
+  #   devices:
+  #     - "nvidia.com/gpu=all"
+
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda13-b9737
+    ports:
+      - "8071:8080"
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+      LLAMA_ARG_HF_REPO: unsloth/gemma-4-E2B-it-qat-GGUF
+      LLAMA_ARG_HF_FILE: gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf
+      LLAMA_ARG_HOST: 0.0.0.0
+      LLAMA_ARG_CTX_SIZE: 32768
+      LLAMA_ARG_N_PARALLEL: 1
+      LLAMA_ARG_CACHE_TYPE_K: q8_0
+      LLAMA_ARG_CACHE_TYPE_V: q8_0
+      LLAMA_ARG_SPEC_TYPE: draft-mtp
+    volumes:
+      - translate-cache:/root/.cache
+    devices:
+      - "nvidia.com/gpu=all"
+
+volumes:
+  # asr-cache:
+  translate-cache:
