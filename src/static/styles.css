@@ -2,4 +2,373 @@ html,
 body {
   margin: 0;
   min-height: 100%;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+  background: #f4f0e8;
+  color: #1f2933;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.screen {
+  min-height: 100vh;
+  padding: 28px;
+}
+
+.topbar {
+  align-items: end;
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  margin: 0 auto 22px;
+  max-width: 1180px;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(2rem, 6vw, 4rem);
+  line-height: 1;
+}
+
+h2 {
+  font-size: 1.35rem;
+}
+
+.eyebrow {
+  color: #64748b;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.primary,
+.command-bar button {
+  background: #1f2933;
+  border: 0;
+  border-radius: 8px;
+  color: white;
+  font-weight: 800;
+  min-height: 44px;
+  padding: 0 18px;
+}
+
+.monster-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  margin: 0 auto;
+  max-width: 1180px;
+}
+
+.monster-card {
+  align-items: stretch;
+  background: #fffaf0;
+  border: 2px solid #ded6c7;
+  border-radius: 8px;
+  color: inherit;
+  display: flex;
+  gap: 14px;
+  min-height: 164px;
+  padding: 12px;
+  text-align: left;
+}
+
+.monster-card.selected {
+  border-color: #1f2933;
+  box-shadow: inset 0 0 0 2px #1f2933;
+}
+
+.color-block {
+  background: var(--monster-color);
+  border-radius: 6px;
+  flex: 0 0 58px;
+}
+
+.card-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.card-main strong {
+  font-size: 1.2rem;
+}
+
+.card-main span:not(.badges) {
+  color: #4b5563;
+  line-height: 1.45;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.badge {
+  background: #e4ece5;
+  border: 1px solid #c6d5ca;
+  border-radius: 999px;
+  color: #2d4d3a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 8px;
+}
+
+.battle {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  height: 100vh;
+  min-height: 720px;
+}
+
+.field {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.9fr) minmax(0, 1fr);
+  min-height: 0;
+  padding: 18px;
+}
+
+.top-field {
+  background: #d9e9e1;
+}
+
+.bottom-field {
+  background: #efe3cd;
+}
+
+.summary,
+.opponent-stage,
+.player-stage,
+.history-panel {
+  min-width: 0;
+}
+
+.summary {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+  line-height: 1.55;
+  max-width: 620px;
+}
+
+.opponent-stage,
+.player-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+}
+
+.opponent-stage {
+  align-items: end;
+}
+
+.player-stage {
+  align-items: start;
+}
+
+.opponent-log {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.opponent-stage {
+  grid-column: 3;
+}
+
+.player-log {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.skill-panel {
+  grid-column: 3;
+}
+
+.history-panel {
+  align-self: stretch;
+  background: rgb(255 255 255 / 0.42);
+  border: 1px solid rgb(31 41 51 / 0.14);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+  padding: 14px;
+}
+
+.history-panel ul {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  line-height: 1.45;
+  margin: 0;
+  overflow: auto;
+  padding: 0;
+}
+
+.player-log {
+  justify-content: space-between;
+}
+
+.monster-shape {
+  border: 4px solid #1f2933;
+  border-radius: 8px;
+  height: min(24vw, 190px);
+  min-height: 120px;
+  width: min(28vw, 230px);
+}
+
+.opponent-shape {
+  background: #b44c68;
+}
+
+.player-shape {
+  background: #3c8c6e;
+}
+
+meter {
+  height: 14px;
+  width: min(260px, 100%);
+}
+
+.command-bar {
+  align-items: center;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr auto;
+}
+
+.command-bar input {
+  border: 2px solid #c8bca9;
+  border-radius: 8px;
+  min-height: 48px;
+  min-width: 0;
+  padding: 0 14px;
+}
+
+.team-list {
+  display: grid;
+  gap: 8px;
+  width: min(420px, 100%);
+}
+
+.bench {
+  align-items: center;
+  background: rgb(255 255 255 / 0.5);
+  border: 1px solid rgb(31 41 51 / 0.18);
+  border-radius: 8px;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(72px, 1fr) minmax(90px, 1.4fr) auto;
+  min-height: 38px;
+  padding: 6px 8px;
+}
+
+.bench.active {
+  background: white;
+  border-color: #1f2933;
+}
+
+.skill-panel {
+  justify-self: end;
+}
+
+.skill-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.skill-grid article {
+  background: rgb(255 255 255 / 0.58);
+  border: 1px solid rgb(31 41 51 / 0.15);
+  border-radius: 8px;
+  min-height: 118px;
+  padding: 10px;
+}
+
+.skill-grid strong,
+.skill-grid span {
+  display: block;
+}
+
+.skill-grid span {
+  color: #6d5d42;
+  font-size: 0.82rem;
+  font-weight: 800;
+  margin: 4px 0;
+}
+
+.skill-grid p {
+  color: #4b5563;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+  .screen {
+    padding: 16px;
+  }
+
+  .topbar,
+  .field {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar {
+    align-items: stretch;
+    display: grid;
+  }
+
+  .battle {
+    height: auto;
+  }
+
+  .opponent-stage,
+  .player-stage,
+  .history-panel,
+  .skill-panel {
+    align-items: stretch;
+    grid-column: auto;
+    grid-row: auto;
+    justify-self: stretch;
+  }
+
+  .monster-shape {
+    height: 130px;
+    width: 170px;
+  }
+
+  .skill-grid,
+  .command-bar {
+    grid-template-columns: 1fr;
+  }
 }

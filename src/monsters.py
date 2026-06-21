@@ -1,0 +1,48 @@
+import json
+from pathlib import Path
+
+from pydantic import BaseModel
+
+
+MONSTERS_PATH = Path(__file__).parent / "static" / "monsters.json"
+
+
+class AttributeSystem(BaseModel):
+    name: str
+    attributes: list[str]
+
+
+class Skill(BaseModel):
+    name: str
+    attribute: str
+    description: str
+
+
+class Monster(BaseModel):
+    id: int
+    name: str
+    attributes: list[str]
+    weaknesses: list[str]
+    description: str
+    team_role: list[str]
+    skills: list[Skill]
+
+
+class MonsterCatalog(BaseModel):
+    attribute_system: AttributeSystem
+    monsters: list[Monster]
+
+
+def load_monsters(path: Path = MONSTERS_PATH) -> MonsterCatalog:
+    return MonsterCatalog.model_validate(json.loads(path.read_text(encoding="utf-8")))
+
+
+def _demo() -> None:
+    catalog = load_monsters()
+    assert catalog.attribute_system.attributes
+    assert catalog.monsters
+    assert catalog.monsters[0].skills
+
+
+if __name__ == "__main__":
+    _demo()
