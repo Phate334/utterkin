@@ -1,19 +1,16 @@
 services:
-  # app:
-  #   build:
-  #     context: .
-  #     dockerfile: Dockerfile
-  #   ports:
-  #     - "8080:8080"
-  #   user: "1000:1000"
-  #   environment:
-  #     ASR_API_BASE: http://asr:8000/v1
-  #     ASR_MODEL: deepdml/faster-whisper-large-v3-turbo-ct2
-  #     TRANSLATE_API_BASE: http://llm:8080/v1
-  #     TRANSLATE_MODEL: CohereLabs/tiny-aya-water-GGUF
-  #   depends_on:
-  #     - asr
-  #     - llm
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      LLM_API_BASE: http://llm:8080/v1
+      LLM_API_KEY: local
+      LLM_MODEL: local-model
+    depends_on:
+      - llm
 
   # asr:
   #   image: ghcr.io/speaches-ai/speaches:0.8.3-cuda

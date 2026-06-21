@@ -220,8 +220,33 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  justify-content: center;
+  justify-content: stretch;
+  min-height: 0;
+  overflow: hidden;
   padding: 14px;
+}
+
+.log-header {
+  align-items: center;
+  border-bottom: 1px solid rgb(31 41 51 / 0.12);
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  min-height: 28px;
+  padding-bottom: 8px;
+}
+
+.log-header span {
+  color: #64748b;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.log-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding-right: 4px;
 }
 
 .history-panel ul {
@@ -230,8 +255,57 @@ h2 {
   list-style: none;
   line-height: 1.45;
   margin: 0;
-  overflow: auto;
   padding: 0;
+}
+
+.log-entry {
+  background: rgb(255 255 255 / 0.58);
+  border: 1px solid rgb(31 41 51 / 0.12);
+  border-radius: 8px;
+  display: grid;
+  gap: 5px;
+  padding: 10px;
+}
+
+.log-entry.system {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.command-text {
+  color: #52606d;
+}
+
+.reaction-text {
+  color: #38434f;
+  line-height: 1.5;
+}
+
+.skill-tag {
+  background: #e7f0ef;
+  border: 1px solid #9db8b2;
+  border-radius: 6px;
+  color: #12343b;
+  display: inline-block;
+  padding: 1px 6px;
+}
+
+.hp-change {
+  border-radius: 6px;
+  font-weight: 900;
+  justify-self: start;
+  padding: 2px 7px;
+}
+
+.hp-change.damage {
+  background: #ffe2e2;
+  color: #b42318;
+}
+
+.hp-change.heal {
+  background: #dcfce7;
+  color: #166534;
 }
 
 .player-log {
@@ -262,8 +336,10 @@ meter {
 .command-bar {
   align-items: center;
   display: grid;
+  flex: 0 0 auto;
   gap: 10px;
   grid-template-columns: 1fr auto;
+  position: relative;
 }
 
 .command-bar input {
@@ -272,6 +348,44 @@ meter {
   min-height: 48px;
   min-width: 0;
   padding: 0 14px;
+}
+
+.skill-menu {
+  background: white;
+  border: 1px solid #c8bca9;
+  border-radius: 8px;
+  bottom: 58px;
+  box-shadow: 0 12px 28px rgb(31 41 51 / 0.16);
+  display: grid;
+  gap: 6px;
+  left: 0;
+  padding: 8px;
+  position: absolute;
+  width: min(420px, 100%);
+  z-index: 2;
+}
+
+.skill-menu[hidden] {
+  display: none;
+}
+
+.skill-menu button {
+  align-items: center;
+  background: #f8fafc;
+  border: 1px solid #d6d3cb;
+  border-radius: 6px;
+  color: inherit;
+  display: flex;
+  justify-content: space-between;
+  min-height: 38px;
+  padding: 6px 9px;
+  text-align: left;
+}
+
+.skill-menu span {
+  color: #64748b;
+  font-size: 0.82rem;
+  font-weight: 800;
 }
 
 .team-list {
@@ -360,6 +474,11 @@ meter {
     grid-column: auto;
     grid-row: auto;
     justify-self: stretch;
+  }
+
+  .history-panel {
+    max-height: 56vh;
+    min-height: 260px;
   }
 
   .monster-shape {
