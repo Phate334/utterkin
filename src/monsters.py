@@ -1,7 +1,8 @@
 import json
 from pathlib import Path
+from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 MONSTERS_PATH = Path(__file__).parent / "static" / "monsters.json"
@@ -16,6 +17,12 @@ class Skill(BaseModel):
     name: str
     attribute: str
     description: str
+    category: str | None = None
+    target_type: str | None = None
+    base_power: int | None = None
+    accuracy: int | None = None
+    effects: list[dict[str, Any]] = Field(default_factory=list)
+    semantic_tags: list[str] = Field(default_factory=list)
 
 
 class Monster(BaseModel):
