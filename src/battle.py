@@ -138,6 +138,8 @@ def parse_intent(command: str, player: Monster, opponent: Monster, environment_s
     if matched_skill:
         intent.setdefault("primary_action", {})["skill_name"] = matched_skill.name
         intent["interpretation_confidence"] = max(float(intent.get("interpretation_confidence") or 0), 0.7)
+    if wants_attack({"type": command, "purpose": command}):
+        intent.setdefault("primary_action", {})["purpose"] = "攻擊敵方"
     return intent
 
 
@@ -190,7 +192,7 @@ def monster_view(monster: Monster) -> dict[str, Any]:
         "name": monster.name,
         "attributes": monster.attributes,
         "weaknesses": monster.weaknesses,
-        "skills": [{"name": skill.name, "attribute": skill.attribute, "description": skill.description} for skill in monster.skills],
+        "skills": [{"name": skill.name, "attribute": skill.attribute, "type": skill.type, "description": skill.description} for skill in monster.skills],
     }
 
 
@@ -202,6 +204,8 @@ def validate_intent(intent: dict[str, Any], player: Monster) -> tuple[dict[str, 
     changes = []
     action = intent.setdefault("primary_action", {})
     skill = find_skill(str(action.get("skill_name") or ""), player.skills)
+    if not skill and wants_attack(action):
+        skill = player.skills[0]
     if skill:
         action.update({"type": "use_skill", "skill_name": skill.name, "target_id": "enemy_active"})
     else:
@@ -220,6 +224,11 @@ def validate_intent(intent: dict[str, Any], player: Monster) -> tuple[dict[str, 
         intent["environment_interactions"] = interactions[: max(0, 3 - budget(intent, include_environment=False))]
         changes.append("行動預算超過 3，保留主要技能與移動")
     return intent, changes
+
+
+def wants_attack(action: dict[str, Any]) -> bool:
+    text = " ".join(str(action.get(key) or "") for key in ("type", "purpose", "timing"))
+    return any(word in text for word in ("攻擊", "打擊", "傷害", "突擊", "反擊", "撞擊"))
 
 
 def budget(intent: dict[str, Any], include_environment: bool = True) -> int:
@@ -282,7 +291,9 @@ def choose_opponent_command(
         "opponent_command",
         (
             "你替對手產生下一個角色命令。只輸出 JSON。"
-            "命令可以是移動、利用地形、觀察、牽制或使用技能，不要新增結果、傷害或狀態。"
+            "命令必須是可執行的具體行動；能攻擊時優先使用 opponent.skills 裡的精確技能名稱。"
+            "可以附帶移動或利用地形，但不要只輸出觀察、利用地形、部署、牽制等沒有技能或明確攻擊意圖的命令。"
+            "不要新增結果、傷害或狀態。"
             "必須依照對手簡介、弱點、技能、剛發生的事件、位置與場地決定反應。"
         ),
         {
@@ -301,6 +312,10 @@ def choose_opponent_command(
     command = str(parsed.get("command") or "").strip()[:200]
     if not command:
         raise RuntimeError("opponent command JSON missing command")
+    command = command.replace("opponent.skills.", "")
+    skill = find_skill(command, opponent.skills) or opponent.skills[0]
+    if not wants_attack({"type": command, "purpose": command}):
+        command = f"使用{skill.name}攻擊敵方"
     return command
 
 
@@ -392,6 +407,8 @@ def apply_skill_event(
 
 
 def utility_skill(effects: list[dict[str, Any]], intent: dict[str, Any]) -> bool:
+    if wants_attack(intent.get("primary_action") or {}):
+        return False
     movement = intent.get("movement") or {}
     return not first_effect(effects, "damage") or (
         bool(movement.get("position")) and all(effect.get("type") == "damage" and effect.get("value") in (None, 0) for effect in effects)
@@ -401,6 +418,11 @@ def utility_skill(effects: list[dict[str, Any]], intent: dict[str, Any]) -> bool
 def skill_effects(skill: Skill, actor: Monster, intent: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     if skill.effects:
         return skill.effects
+    if skill.type == "攻擊":
+        return [{"type": "damage", "target": "target", "label": skill.type, "value": skill.base_power}]
+    if skill.type:
+        target = "actor" if skill.type in ("防禦", "支援") else "target"
+        return [{"type": "status", "target": target, "label": skill.type, "value": None}]
     if skill.category:
         return [{"type": skill.category, "value": skill.base_power}]
     parsed = cached_skill_effects(skill.name, skill.attribute, skill.description)

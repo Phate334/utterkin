@@ -93,6 +93,34 @@ function healthRow(monster, index) {
   `;
 }
 
+function monsterInfoPanel(monster, team, side, label) {
+  return `
+    <aside class="summary monster-info" data-active="${side}">
+      <p class="eyebrow">${label}</p>
+      <h2>${monster.name}</h2>
+      <meter min="0" max="100" value="${monster.hp || 100}"></meter>
+      <b>${monster.hp || 100} HP</b>
+      <div class="info-row"><strong>特性</strong><span class="badges">${badges(monster.attributes)}${badges(monster.team_role)}</span></div>
+      <div class="info-row"><strong>弱點</strong><span class="badges weakness-list">${badges(monster.weaknesses)}</span></div>
+      <div class="team-list">
+        ${team.map(healthRow).join("")}
+      </div>
+    </aside>
+  `;
+}
+
+function skillPanel(monster, label) {
+  return `
+    <aside class="summary skill-panel" data-skill-panel="${monster.id}">
+      <p class="eyebrow">${label}</p>
+      <h2>${monster.name}</h2>
+      <div class="skill-grid">
+        ${monster.skills.map(skillArticle).join("")}
+      </div>
+    </aside>
+  `;
+}
+
 function renderBattle() {
   if (selected.length !== 3) return false;
   const team = selected.map((id) => monsters.find((monster) => monster.id === id));
@@ -115,19 +143,7 @@ function renderBattle() {
   app.innerHTML = `
     <main class="battle">
       <section class="field top-field">
-        <aside class="summary">
-          <p class="eyebrow">對手</p>
-          <h2>${opponent.name}</h2>
-          <div class="badges">${badges(opponent.attributes)}${badges(opponent.team_role)}</div>
-          <div class="team-list">
-            ${opponentTeam.map(healthRow).join("")}
-          </div>
-        </aside>
-        <div class="opponent-stage" data-active="opponent">
-          <h2>${opponent.name}</h2>
-          <meter min="0" max="100" value="100"></meter>
-          <b>100 HP</b>
-        </div>
+        ${monsterInfoPanel(opponent, opponentTeam, "opponent", "對手")}
         <section class="history-panel opponent-log">
           <header class="log-header">
             <strong>對手戰況</strong>
@@ -141,6 +157,7 @@ function renderBattle() {
             </ul>
           </div>
         </section>
+        ${skillPanel(opponent, "對手技能")}
       </section>
 
       <section class="field-state">
@@ -149,14 +166,7 @@ function renderBattle() {
       </section>
 
       <section class="field bottom-field">
-        <div class="player-stage" data-active="player">
-          <h2>${player.name}</h2>
-          <meter min="0" max="100" value="100"></meter>
-          <b>100 HP</b>
-          <div class="team-list">
-            ${team.map(healthRow).join("")}
-          </div>
-        </div>
+        ${monsterInfoPanel(player, team, "player", "我方")}
         <section class="history-panel player-log">
           <header class="log-header">
             <strong>我方戰況</strong>
@@ -166,7 +176,7 @@ function renderBattle() {
           <div class="log-scroll">
             <ul data-log="player">
               <li class="log-entry system">我方派出 ${player.name}，生命 100。</li>
-              <li class="log-entry system">等待自然語言指令。</li>
+              <li class="log-entry system">等待指令。</li>
             </ul>
           </div>
           <form class="command-bar">
@@ -175,19 +185,7 @@ function renderBattle() {
             <button>送出</button>
           </form>
         </section>
-        <aside class="summary skill-panel">
-          <p class="eyebrow">可用技能</p>
-          <h2>${player.name}</h2>
-          <div class="skill-grid">
-            ${player.skills.map((skill) => `
-              <article>
-                <strong>${skill.name}</strong>
-                <span>${skill.attribute}</span>
-                <p>${skill.description}</p>
-              </article>
-            `).join("")}
-          </div>
-        </aside>
+        ${skillPanel(player, "可用技能")}
       </section>
     </main>
   `;
@@ -392,23 +390,20 @@ function replaceFainted(side) {
 function renderActiveMonster(side) {
   const teamKey = side === "opponent" ? "opponentTeam" : "playerTeam";
   const monster = battle[teamKey][0];
+  const field = document.querySelector(`.${side === "opponent" ? "top" : "bottom"}-field`);
   const stage = document.querySelector(`[data-active="${side}"]`);
   stage.querySelector("h2").textContent = monster.name;
   stage.querySelector("meter").value = monster.hp;
   stage.querySelector("b").textContent = `${monster.hp} HP`;
+  stage.querySelector(".info-row .badges").innerHTML = badges(monster.attributes) + badges(monster.team_role);
+  stage.querySelector(".weakness-list").innerHTML = badges(monster.weaknesses);
 
-  document.querySelectorAll(`.${side === "opponent" ? "top" : "bottom"}-field .bench`).forEach((row) => {
+  field.querySelectorAll(".bench").forEach((row) => {
     row.classList.toggle("active", Number(row.dataset.monsterId) === monster.id);
   });
 
-  if (side === "player") {
-    document.querySelector(".skill-panel h2").textContent = monster.name;
-    document.querySelector(".skill-grid").innerHTML = monster.skills.map(skillArticle).join("");
-  } else {
-    const summary = document.querySelector(".top-field .summary");
-    summary.querySelector("h2").textContent = monster.name;
-    summary.querySelector(".badges").innerHTML = badges(monster.attributes) + badges(monster.team_role);
-  }
+  field.querySelector(".skill-panel h2").textContent = monster.name;
+  field.querySelector(".skill-grid").innerHTML = monster.skills.map(skillArticle).join("");
 }
 
 function skillArticle(skill) {
@@ -501,8 +496,7 @@ function updateArenaState() {
 }
 
 function fieldStateText() {
-  const distance = battle.positions.player.distance || battle.positions.opponent.distance || "medium";
-  return `${battle.environmentState} 距離：${label(distanceLabels, distance)}。我方：${positionText(battle.positions.player)}；對手：${positionText(battle.positions.opponent)}。`;
+  return battle.environmentState;
 }
 
 function positionText(position) {

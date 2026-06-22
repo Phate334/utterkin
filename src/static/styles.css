@@ -185,8 +185,6 @@ h2 {
 }
 
 .summary,
-.opponent-stage,
-.player-stage,
 .history-panel {
   min-width: 0;
 }
@@ -201,35 +199,9 @@ h2 {
   max-width: 520px;
 }
 
-.opponent-stage,
-.player-stage {
-  align-self: center;
-  background: rgb(255 255 255 / 0.5);
-  border: 1px solid rgb(31 41 51 / 0.14);
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  justify-content: center;
-  padding: 14px;
-  width: min(260px, 100%);
-}
-
-.opponent-stage {
-  align-items: end;
-}
-
-.player-stage {
-  align-items: start;
-}
-
 .opponent-log {
   grid-column: 2;
   grid-row: 1;
-}
-
-.opponent-stage {
-  grid-column: 3;
 }
 
 .player-log {
@@ -445,6 +417,33 @@ meter {
   justify-self: end;
 }
 
+.monster-info {
+  background: rgb(255 255 255 / 0.42);
+  border: 1px solid rgb(31 41 51 / 0.14);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.monster-info meter {
+  width: 100%;
+}
+
+.info-row {
+  display: grid;
+  gap: 6px;
+}
+
+.info-row strong {
+  color: #475569;
+  font-size: 0.82rem;
+}
+
+.weakness-list .badge {
+  background: #fff1f2;
+  border-color: #fecdd3;
+  color: #9f1239;
+}
+
 .skill-grid {
   display: grid;
   gap: 8px;
@@ -508,9 +507,8 @@ meter {
     white-space: normal;
   }
 
-  .opponent-stage,
-  .player-stage,
   .history-panel,
+  .monster-info,
   .skill-panel {
     align-items: stretch;
     grid-column: auto;

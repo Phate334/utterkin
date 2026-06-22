@@ -16,6 +16,7 @@ class AttributeSystem(BaseModel):
 class Skill(BaseModel):
     name: str
     attribute: str
+    type: str | None = None
     description: str
     category: str | None = None
     target_type: str | None = None
