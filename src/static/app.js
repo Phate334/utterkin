@@ -247,22 +247,17 @@ function renderTurn(command, result, playerBefore, opponentBefore) {
   const opponent = battle.opponentTeam[0];
   const playerEvents = result.events.filter((event) => event.actor === player.name);
   const opponentEvents = result.events.filter((event) => event.actor === opponent.name);
-  const playerDelta = healingFor(player.name, playerEvents) - damageFrom(opponentEvents);
-  const opponentDelta = healingFor(opponent.name, opponentEvents) - damageFrom(playerEvents);
   const nextHp = {
-    player: Math.max(0, playerBefore + playerDelta),
-    opponent: Math.max(0, opponentBefore + opponentDelta),
+    player: result.player_hp,
+    opponent: result.opponent_hp,
   };
+  const playerDelta = nextHp.player - playerBefore;
+  const opponentDelta = nextHp.opponent - opponentBefore;
 
-  if (battle.turn % 2) {
-    appendTurn("player", "我方命令", command, playerEvents, opponentDelta, opponent);
-    appendTurn("opponent", "對手反應", "遭遇我方攻勢後反擊", opponentEvents, playerDelta, player, result.reactions?.opponent);
-    appendReaction("player", result.reactions?.player);
-  } else {
-    appendTurn("opponent", "對手命令", result.opponent_command || `${opponent.name} 以 ${opponent.skills[0].name} 行動`, opponentEvents, playerDelta, player);
-    appendTurn("player", "我方反應", command, playerEvents, opponentDelta, opponent, result.reactions?.player);
-    appendReaction("opponent", result.reactions?.opponent);
-  }
+  appendTurn("player", "我方命令", command, playerEvents, opponentDelta, opponent);
+  appendReaction("opponent", result.reactions?.opponent);
+  appendTurn("opponent", "對手命令", result.opponent_command || `${opponent.name} 調整站位`, opponentEvents, playerDelta, player);
+  appendReaction("player", result.reactions?.player);
   updatePositions(result.events);
   return nextHp;
 }
@@ -306,6 +301,8 @@ function appendReaction(side, narration) {
 
 function eventLine(event) {
   if (event.type === "move") return `<span>調整位置：${escapeHtml(movementText(event.movement))}</span>`;
+  if (event.type === "terrain") return `<span>影響場地：${escapeHtml(event.effects?.[0]?.label || event.interaction?.description || "場地變化")}</span>`;
+  if (event.type === "act") return `<span>${escapeHtml(event.description || "觀察戰況並調整姿態。")}</span>`;
   if (event.type === "heal") {
     return `<span>${event.actor} 使用 ${skillTag(skillByName(event.skill) || { name: event.skill, description: "" })}<span class="hp-change heal">+${event.amount} HP</span></span>`;
   }
@@ -326,6 +323,20 @@ function skillByName(name) {
 function setupSkillMenu() {
   const input = document.querySelector(".command-bar input");
   const menu = document.querySelector(".skill-menu");
+  let activeIndex = 0;
+  const buttons = () => [...menu.querySelectorAll("button")];
+  const setActive = (index) => {
+    const items = buttons();
+    if (!items.length) return;
+    activeIndex = (index + items.length) % items.length;
+    items.forEach((button, itemIndex) => button.setAttribute("aria-selected", itemIndex === activeIndex ? "true" : "false"));
+  };
+  const pickSkill = (skill) => {
+    const at = input.value.lastIndexOf("@", input.selectionStart);
+    input.value = at >= 0 ? `${input.value.slice(0, at)}${skill}${input.value.slice(input.selectionStart)}` : `${input.value}${skill}`;
+    input.focus();
+    closeSkillMenu();
+  };
   input.addEventListener("input", () => {
     if (!input.value.includes("@")) return closeSkillMenu();
     menu.innerHTML = battle.playerTeam[0].skills.map((skill) => `
@@ -334,14 +345,25 @@ function setupSkillMenu() {
       </button>
     `).join("");
     menu.hidden = false;
+    setActive(0);
+  });
+  input.addEventListener("keydown", (event) => {
+    if (menu.hidden) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      setActive(activeIndex + (event.key === "ArrowDown" ? 1 : -1));
+    }
+    if (event.key === "Enter") {
+      const button = buttons()[activeIndex];
+      if (!button) return;
+      event.preventDefault();
+      pickSkill(button.dataset.skill);
+    }
   });
   menu.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button) return;
-    const at = input.value.lastIndexOf("@", input.selectionStart);
-    input.value = at >= 0 ? `${input.value.slice(0, at)}${button.dataset.skill}${input.value.slice(input.selectionStart)}` : `${input.value}${button.dataset.skill}`;
-    input.focus();
-    closeSkillMenu();
+    pickSkill(button.dataset.skill);
   });
 }
 

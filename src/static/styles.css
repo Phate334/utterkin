@@ -162,7 +162,7 @@ h2 {
 }
 
 .field-state {
-  align-items: center;
+  align-items: flex-start;
   background: #f8fafc;
   border-block: 1px solid rgb(31 41 51 / 0.14);
   color: #26323f;
@@ -177,9 +177,11 @@ h2 {
 .field-state span {
   max-width: min(960px, 100%);
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+}
+
+.field-state b {
+  flex: 0 0 auto;
 }
 
 .summary,
@@ -403,6 +405,11 @@ meter {
   min-height: 38px;
   padding: 6px 9px;
   text-align: left;
+}
+
+.skill-menu button[aria-selected="true"] {
+  background: #e7f1ef;
+  border-color: #4f8f83;
 }
 
 .skill-menu span {
