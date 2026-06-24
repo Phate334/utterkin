@@ -256,6 +256,7 @@ function renderTurn(command, result, playerBefore, opponentBefore) {
   appendReaction("opponent", result.reactions?.opponent);
   appendTurn("opponent", "對手命令", result.opponent_command || `${opponent.name} 調整站位`, opponentEvents, playerDelta, player);
   appendReaction("player", result.reactions?.player);
+  appendNarration(result.narration);
   updatePositions(result.events);
   return nextHp;
 }
@@ -293,6 +294,17 @@ function appendReaction(side, narration) {
   const item = document.createElement("li");
   item.className = `log-entry ${side}`;
   item.innerHTML = `<b>${side === "player" ? "我方受擊反應" : "對手受擊反應"}</b><span class="reaction-text">${escapeHtml(stripNumbers(narration))}</span>`;
+  list.append(item);
+  item.scrollIntoView({ block: "nearest" });
+}
+
+function appendNarration(narration) {
+  if (!narration) return;
+  const list = document.querySelector('[data-log="player"]');
+  if (!list) return;
+  const item = document.createElement("li");
+  item.className = "log-entry system";
+  item.innerHTML = `<b>戰局統整</b><span class="reaction-text">${escapeHtml(narration)}</span>`;
   list.append(item);
   item.scrollIntoView({ block: "nearest" });
 }
