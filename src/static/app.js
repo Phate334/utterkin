@@ -1,14 +1,6 @@
 const app = document.querySelector("#app");
-const colors = ["#e85d3f", "#3d8fd9", "#8f7a54", "#61a86f", "#d7b64a", "#7c6fd6"];
-const zoneLabels = {
-  backline: "後方",
-  center: "中央區",
-  entry_edge: "入場邊線",
-  flank: "側翼",
-  frontline: "前線",
-};
-const distanceLabels = { close: "近距離", far: "遠距離", medium: "中距離" };
-const coverLabels = { full: "完整掩護", none: "未進入掩護", partial: "部分掩護" };
+const colors = ["#d95f43", "#3278b8", "#5f8f67", "#b99a35", "#6d63c7", "#7c6a4a"];
+
 let monsters = [];
 let selected = [];
 let battle = null;
@@ -30,17 +22,13 @@ fetch("/static/monsters.json")
     renderPicker();
   });
 
-function badges(items) {
-  return items.map((item) => `<span class="badge">${item}</span>`).join("");
+function badges(items = [], tone = "") {
+  const className = tone ? `badge ${tone}` : "badge";
+  return items.map((item) => `<span class="${className}">${escapeHtml(item)}</span>`).join("");
 }
 
 function addLog(side, text) {
-  const list = document.querySelector(`[data-log="${side}"]`);
-  if (!list) return;
-  const item = document.createElement("li");
-  item.textContent = text;
-  list.append(item);
-  item.scrollIntoView({ block: "nearest" });
+  appendLog({ side, title: side === "opponent" ? "對手" : "我方", body: escapeHtml(text), tone: "system" });
 }
 
 function pick(id) {
@@ -67,8 +55,8 @@ function renderPicker() {
           <button class="monster-card ${selected.includes(monster.id) ? "selected" : ""}" data-id="${monster.id}">
             <span class="color-block" style="--monster-color:${colors[index % colors.length]}"></span>
             <span class="card-main">
-              <strong>${monster.name}</strong>
-              <span>${monster.description}</span>
+              <strong>${escapeHtml(monster.name)}</strong>
+              <span>${escapeHtml(monster.description)}</span>
               <span class="badges">${badges(monster.attributes)}${badges(monster.team_role)}</span>
             </span>
           </button>
@@ -83,110 +71,69 @@ function renderPicker() {
   document.querySelector(".primary").addEventListener("click", renderBattle);
 }
 
-function healthRow(monster, index) {
-  return `
-    <div class="bench ${index === 0 ? "active" : ""}" data-monster-id="${monster.id}">
-      <span>${monster.name}</span>
-      <meter min="0" max="100" value="100"></meter>
-      <b>100</b>
-    </div>
-  `;
-}
-
-function monsterInfoPanel(monster, team, side, label) {
-  return `
-    <aside class="summary monster-info" data-active="${side}">
-      <p class="eyebrow">${label}</p>
-      <h2>${monster.name}</h2>
-      <meter min="0" max="100" value="${monster.hp || 100}"></meter>
-      <b>${monster.hp || 100} HP</b>
-      <div class="info-row"><strong>特性</strong><span class="badges">${badges(monster.attributes)}${badges(monster.team_role)}</span></div>
-      <div class="info-row"><strong>弱點</strong><span class="badges weakness-list">${badges(monster.weaknesses)}</span></div>
-      <div class="team-list">
-        ${team.map(healthRow).join("")}
-      </div>
-    </aside>
-  `;
-}
-
-function skillPanel(monster, label) {
-  return `
-    <aside class="summary skill-panel" data-skill-panel="${monster.id}">
-      <p class="eyebrow">${label}</p>
-      <h2>${monster.name}</h2>
-      <div class="skill-grid">
-        ${monster.skills.map(skillArticle).join("")}
-      </div>
-    </aside>
-  `;
-}
-
 function renderBattle() {
   if (selected.length !== 3) return false;
-  const team = selected.map((id) => monsters.find((monster) => monster.id === id));
+  const playerTeam = selected.map((id) => monsters.find((monster) => monster.id === id));
   const opponentTeam = shuffled(monsters.filter((monster) => !selected.includes(monster.id))).slice(0, 3);
-  const opponent = opponentTeam[0] || monsters[0];
-  const player = team[0];
   battle = {
     environmentState: "標準戰場：雙方中距離交戰，尚無明顯地形變化。",
+    summary: "雙方剛進入戰場，正在確認彼此的距離與掩護。",
     log: [],
     opponentTeam: opponentTeam.map((monster) => ({ ...monster, hp: 100 })),
+    playerTeam: playerTeam.map((monster) => ({ ...monster, hp: 100 })),
     positions: {
-      opponent: { zone: "center", distance: "medium", cover: "none", airborne: false },
-      player: { zone: "center", distance: "medium", cover: "none", airborne: false },
+      opponent: "場地中央，與玩家保持中距離。",
+      player: "場地中央，與對手保持中距離。",
     },
-    playerTeam: team.map((monster) => ({ ...monster, hp: 100 })),
     statuses: { opponent: [], player: [] },
     turn: 1,
   };
 
   app.innerHTML = `
     <main class="battle">
-      <section class="field top-field">
-        ${monsterInfoPanel(opponent, opponentTeam, "opponent", "對手")}
-        <section class="history-panel opponent-log">
-          <header class="log-header">
-            <strong>對手戰況</strong>
-            <span>命令 / 反應</span>
-          </header>
-          <p class="status-state" data-status="top">狀態：無</p>
-          <div class="log-scroll">
-            <ul data-log="opponent">
-              <li class="log-entry system">對手派出 ${opponent.name}，生命 100。</li>
-              <li class="log-entry system">${opponent.name} 正在觀察我方站位。</li>
-            </ul>
+      <section class="arena-strip">
+        ${teamPanel("opponent", "對手隊伍")}
+        <section class="field-report">
+          <div>
+            <p class="eyebrow">戰場</p>
+            <h1>第 <span data-turn-count>1</span> 輪</h1>
           </div>
+          <p data-field-state>${fieldStateText()}</p>
+          <dl class="state-grid">
+            <div><dt>我方位置</dt><dd data-position="player">${positionText(battle.positions.player)}</dd></div>
+            <div><dt>對手位置</dt><dd data-position="opponent">${positionText(battle.positions.opponent)}</dd></div>
+            <div><dt>我方狀態</dt><dd data-status="player">${statusText("player")}</dd></div>
+            <div><dt>對手狀態</dt><dd data-status="opponent">${statusText("opponent")}</dd></div>
+          </dl>
+          <p class="field-summary" data-summary>${escapeHtml(battle.summary)}</p>
         </section>
-        ${skillPanel(opponent, "對手技能")}
+        ${teamPanel("player", "我方隊伍")}
       </section>
 
-      <section class="field-state">
-        <b>戰場</b>
-        <span data-field-state>${fieldStateText()}</span>
+      <section class="battle-board">
+        ${skillPanel("opponent", "對手技能")}
+        <section class="timeline-panel">
+          <header class="panel-header">
+            <strong>戰鬥過程</strong>
+            <span>命令 / 事件 / 反應</span>
+          </header>
+          <div class="timeline-scroll">
+            <ol class="timeline" data-log="battle">
+              <li class="timeline-entry system">
+                <b>開戰</b>
+                <span>我方派出 ${escapeHtml(battle.playerTeam[0].name)}，對手派出 ${escapeHtml(battle.opponentTeam[0].name)}。</span>
+              </li>
+            </ol>
+          </div>
+        </section>
+        ${skillPanel("player", "可用技能")}
       </section>
 
-      <section class="field bottom-field">
-        ${monsterInfoPanel(player, team, "player", "我方")}
-        <section class="history-panel player-log">
-          <header class="log-header">
-            <strong>我方戰況</strong>
-            <span>命令 / 反應</span>
-          </header>
-          <p class="status-state" data-status="bottom">狀態：無</p>
-          <div class="log-scroll">
-            <ul data-log="player">
-              <li class="log-entry system">我方派出 ${player.name}，生命 100。</li>
-              <li class="log-entry system">等待指令。</li>
-            </ul>
-          </div>
-          <form class="command-bar">
-            <input aria-label="輸入自然語言指令" placeholder="輸入指令，例如：${player.name} 用 ${player.skills[0].name} 逼退對手">
-            <div class="skill-menu" hidden></div>
-            <button>送出</button>
-          </form>
-        </section>
-        ${skillPanel(player, "可用技能")}
-      </section>
+      <form class="command-bar">
+        <input aria-label="輸入自然語言指令" placeholder="輸入指令，例如：${battle.playerTeam[0].name} 用 ${battle.playerTeam[0].skills[0].name} 逼退對手">
+        <div class="skill-menu" hidden></div>
+        <button>送出</button>
+      </form>
     </main>
   `;
 
@@ -203,6 +150,60 @@ function shuffled(items) {
   return [...items].sort(() => Math.random() - 0.5);
 }
 
+function teamPanel(side, label) {
+  const team = side === "player" ? battle.playerTeam : battle.opponentTeam;
+  return `
+    <section class="team-panel ${side}" data-team="${side}">
+      <header class="panel-header">
+        <strong>${label}</strong>
+        <span>${escapeHtml(team[0].name)}</span>
+      </header>
+      <div class="roster">
+        ${team.map((monster, index) => rosterRow(monster, index)).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function rosterRow(monster, index) {
+  return `
+    <article class="roster-row ${index === 0 ? "active" : ""}" data-monster-id="${monster.id}">
+      <div class="roster-meta">
+        <strong>${escapeHtml(monster.name)}</strong>
+        <span><em>源質</em>${badges(monster.attributes)}</span>
+        <span><em>弱點</em>${badges(monster.weaknesses, "weakness")}</span>
+      </div>
+      <meter min="0" max="100" value="${monster.hp ?? 100}"></meter>
+      <b>${monster.hp ?? 100}</b>
+    </article>
+  `;
+}
+
+function skillPanel(side, label) {
+  const monster = side === "player" ? battle.playerTeam[0] : battle.opponentTeam[0];
+  return `
+    <aside class="skill-panel ${side}" data-skill-panel="${side}">
+      <header class="panel-header">
+        <strong>${label}</strong>
+        <span>${escapeHtml(monster.name)}</span>
+      </header>
+      <div class="skill-grid">
+        ${monster.skills.map(skillArticle).join("")}
+      </div>
+    </aside>
+  `;
+}
+
+function skillArticle(skill) {
+  return `
+    <article>
+      <strong>${escapeHtml(skill.name)}</strong>
+      <span>${escapeHtml(skill.attribute)}</span>
+      <p>${escapeHtml(skill.description)}</p>
+    </article>
+  `;
+}
+
 function submitCommand(command) {
   const text = command.trim();
   if (!text) return;
@@ -213,6 +214,8 @@ function submitCommand(command) {
 async function playTurn(command) {
   const playerBefore = battle.playerTeam[0].hp;
   const opponentBefore = battle.opponentTeam[0].hp;
+  appendLog({ side: "player", title: "我方命令", body: escapeHtml(command), tone: "command" });
+
   const response = await fetch("/api/battle/turn", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -225,19 +228,16 @@ async function playTurn(command) {
       environment_state: battle.environmentState,
     }),
   });
+
   if (!response.ok) {
-    addLog("player", "指令解析失敗，請稍後再試。");
+    appendLog({ side: "system", title: "系統", body: "指令解析失敗，請稍後再試。", tone: "system" });
     return;
   }
+
   const result = await response.json();
-  const hp = renderTurn(command, result, playerBefore, opponentBefore);
-  updateHealth("player", battle.playerTeam[0].id, hp.player);
-  updateHealth("opponent", battle.opponentTeam[0].id, hp.opponent);
-  applyStateUpdates(result.state_updates);
-  replaceFainted("opponent");
-  replaceFainted("player");
-  rememberTurn(command, result);
+  renderTurn(command, result, playerBefore, opponentBefore);
   battle.turn += 1;
+  updateArenaState();
 }
 
 function renderTurn(command, result, playerBefore, opponentBefore) {
@@ -245,81 +245,76 @@ function renderTurn(command, result, playerBefore, opponentBefore) {
   const opponent = battle.opponentTeam[0];
   const playerEvents = result.events.filter((event) => event.actor === player.name);
   const opponentEvents = result.events.filter((event) => event.actor === opponent.name);
-  const nextHp = {
-    player: result.player_hp,
-    opponent: result.opponent_hp,
-  };
-  const playerDelta = nextHp.player - playerBefore;
-  const opponentDelta = nextHp.opponent - opponentBefore;
+  const hp = { player: result.player_hp, opponent: result.opponent_hp };
 
-  appendTurn("player", "我方命令", command, playerEvents, opponentDelta, opponent);
+  appendEvents("player", playerEvents, hp.opponent - opponentBefore, opponent.name);
   appendReaction("opponent", result.reactions?.opponent);
-  appendTurn("opponent", "對手命令", result.opponent_command || `${opponent.name} 調整站位`, opponentEvents, playerDelta, player);
+  appendLog({ side: "opponent", title: "對手命令", body: escapeHtml(result.opponent_command || `${opponent.name} 調整站位`), tone: "command" });
+  appendEvents("opponent", opponentEvents, hp.player - playerBefore, player.name);
   appendReaction("player", result.reactions?.player);
-  appendNarration(result.narration);
-  updatePositions(result.events);
-  return nextHp;
+
+  updateHealth("player", player.id, hp.player);
+  updateHealth("opponent", opponent.id, hp.opponent);
+  applyStateUpdates(result.state_updates);
+  battle.summary = stripNumbers(result.narration || battle.summary);
+  replaceFainted("opponent");
+  replaceFainted("player");
+  rememberTurn(command, result);
 }
 
-function damageFrom(events) {
-  return events.reduce((total, event) => total + (event.damage || 0), 0);
-}
-
-function healingFor(name, events) {
-  return events.reduce((total, event) => total + (event.type === "heal" && event.target === name ? event.amount || 0 : 0), 0);
-}
-
-function appendTurn(side, title, command, events, hpDelta, hpTarget, narration = "") {
-  const list = document.querySelector(`[data-log="${side}"]`);
-  if (!list) return;
-  const item = document.createElement("li");
-  item.className = `log-entry ${side}`;
-  item.innerHTML = `
-    <b>${title}</b>
-    <span class="command-text">${escapeHtml(command)}</span>
-    ${events.map(eventLine).join("")}
-    ${hpDelta ? `<span class="hp-change ${hpDelta > 0 ? "heal" : "damage"}">${hpTarget.name} ${hpDelta > 0 ? "+" : ""}${hpDelta} HP</span>` : ""}
-    ${narration ? `<span class="reaction-text">${escapeHtml(stripNumbers(narration))}</span>` : ""}
-  `;
-  list.append(item);
-  item.scrollIntoView({ block: "nearest" });
+function appendEvents(side, events, hpDelta, hpTargetName) {
+  if (!events.length && !hpDelta) return;
+  appendLog({
+    side,
+    title: side === "player" ? "我方行動" : "對手行動",
+    body: `
+      ${events.map(eventLine).filter(Boolean).join("")}
+      ${hpDelta ? `<span class="hp-change ${hpDelta > 0 ? "heal" : "damage"}">${escapeHtml(hpTargetName)} ${hpDelta > 0 ? "+" : ""}${hpDelta} HP</span>` : ""}
+    `,
+    tone: "event",
+  });
 }
 
 function appendReaction(side, narration) {
-  if (!narration) return;
-  const latest = document.querySelector(`[data-log="${side}"] li:last-child .reaction-text`);
-  if (latest?.textContent === stripNumbers(narration)) return;
-  const list = document.querySelector(`[data-log="${side}"]`);
-  if (!list) return;
-  const item = document.createElement("li");
-  item.className = `log-entry ${side}`;
-  item.innerHTML = `<b>${side === "player" ? "我方受擊反應" : "對手受擊反應"}</b><span class="reaction-text">${escapeHtml(stripNumbers(narration))}</span>`;
-  list.append(item);
-  item.scrollIntoView({ block: "nearest" });
+  const text = stripNumbers(narration || "");
+  if (!text) return;
+  appendLog({
+    side,
+    title: side === "player" ? "我方反應" : "對手反應",
+    body: `<span class="reaction-text">${escapeHtml(text)}</span>`,
+    tone: "reaction",
+  });
 }
 
-function appendNarration(narration) {
-  if (!narration) return;
-  const list = document.querySelector('[data-log="player"]');
+function appendLog({ side, title, body, tone }) {
+  const list = document.querySelector('[data-log="battle"]');
   if (!list) return;
   const item = document.createElement("li");
-  item.className = "log-entry system";
-  item.innerHTML = `<b>戰局統整</b><span class="reaction-text">${escapeHtml(narration)}</span>`;
+  item.className = `timeline-entry ${side} ${tone}`;
+  item.innerHTML = `<b>${escapeHtml(title)}</b><div>${body}</div>`;
   list.append(item);
   item.scrollIntoView({ block: "nearest" });
 }
 
 function eventLine(event) {
-  if (event.type === "move") return `<span>調整位置：${escapeHtml(movementText(event.movement))}</span>`;
-  if (event.type === "terrain") return `<span>影響場地：${escapeHtml(event.effects?.[0]?.label || event.interaction?.description || "場地變化")}</span>`;
+  if (event.type === "move") return `<span>位置改變：${escapeHtml(movementText(event.movement))}</span>`;
+  if (event.type === "terrain") return `<span>戰場改變：${escapeHtml(event.effects?.[0]?.label || event.interaction?.description || "場地變化")}</span>`;
   if (event.type === "act") return `<span>${escapeHtml(event.description || "觀察戰況並調整姿態。")}</span>`;
   if (event.type === "heal") {
-    return `<span>${event.actor} 使用 ${skillTag(skillByName(event.skill) || { name: event.skill, description: "" })}<span class="hp-change heal">+${event.amount} HP</span></span>`;
+    return `<span>${escapeHtml(event.actor)} 使用 ${skillTag(skillByName(event.skill) || { name: event.skill, description: "" })}<span class="hp-change heal">+${event.amount} HP</span></span>`;
   }
   if (event.type !== "skill") return "";
   const skill = skillByName(event.skill);
-  const result = event.hit ? "命中" : "未命中";
-  return `<span>${event.actor} 使用 ${skillTag(skill || { name: event.skill, description: "" })}，${result}</span>`;
+  const status = statusEffects(event).join("、");
+  const damage = event.damage > 0 ? `，造成 ${event.damage} 傷害` : "";
+  const extra = status ? `，${escapeHtml(status)}` : "";
+  return `<span>${escapeHtml(event.actor)} 使用 ${skillTag(skill || { name: event.skill, description: "" })}，${event.hit ? "命中" : "未命中"}${damage}${extra}</span>`;
+}
+
+function statusEffects(event) {
+  return (event.effects || [])
+    .filter((effect) => effect.type === "status" && effect.label)
+    .map((effect) => `附加「${effect.label}」`);
 }
 
 function skillTag(skill) {
@@ -351,7 +346,7 @@ function setupSkillMenu() {
     if (!input.value.includes("@")) return closeSkillMenu();
     menu.innerHTML = battle.playerTeam[0].skills.map((skill) => `
       <button type="button" title="${escapeHtml(skill.description)}" data-skill="${escapeHtml(skill.name)}">
-        <b>${skill.name}</b><span>${skill.attribute}</span>
+        <b>${escapeHtml(skill.name)}</b><span>${escapeHtml(skill.attribute)}</span>
       </button>
     `).join("");
     menu.hidden = false;
@@ -390,137 +385,90 @@ function replaceFainted(side) {
   if (nextIndex < 0) return;
   const defeated = team[0];
   [team[0], team[nextIndex]] = [team[nextIndex], team[0]];
-  addLog(side, `${defeated.name} 退場，${team[0].name} 接替上場。`);
-  battle.positions[side] = { zone: "entry_edge", distance: "far", cover: "none", airborne: false };
+  battle.positions[side] = `${team[0].name} 從${side === "player" ? "我方" : "對手"}入口接替上場，正在重新站穩。`;
   battle.statuses[side] = [];
   battle.environmentState = `${team[0].name} 從${side === "player" ? "我方" : "對手"}入口接替上場，雙方重新確認站位。`;
-  battle.log.push(`${defeated.name} 退場，${team[0].name} 從入口接替上場。`);
-  updateArenaState();
+  appendLog({ side, title: "換手", body: `${escapeHtml(defeated.name)} 退場，${escapeHtml(team[0].name)} 接替上場。`, tone: "system" });
   renderActiveMonster(side);
 }
 
 function renderActiveMonster(side) {
-  const teamKey = side === "opponent" ? "opponentTeam" : "playerTeam";
-  const monster = battle[teamKey][0];
-  const field = document.querySelector(`.${side === "opponent" ? "top" : "bottom"}-field`);
-  const stage = document.querySelector(`[data-active="${side}"]`);
-  stage.querySelector("h2").textContent = monster.name;
-  stage.querySelector("meter").value = monster.hp;
-  stage.querySelector("b").textContent = `${monster.hp} HP`;
-  stage.querySelector(".info-row .badges").innerHTML = badges(monster.attributes) + badges(monster.team_role);
-  stage.querySelector(".weakness-list").innerHTML = badges(monster.weaknesses);
-
-  field.querySelectorAll(".bench").forEach((row) => {
-    row.classList.toggle("active", Number(row.dataset.monsterId) === monster.id);
+  const team = side === "opponent" ? battle.opponentTeam : battle.playerTeam;
+  document.querySelector(`[data-team="${side}"] .panel-header span`).textContent = team[0].name;
+  document.querySelector(`[data-skill-panel="${side}"] .panel-header span`).textContent = team[0].name;
+  document.querySelector(`[data-skill-panel="${side}"] .skill-grid`).innerHTML = team[0].skills.map(skillArticle).join("");
+  document.querySelectorAll(`[data-team="${side}"] .roster-row`).forEach((row) => {
+    row.classList.toggle("active", Number(row.dataset.monsterId) === team[0].id);
   });
-
-  field.querySelector(".skill-panel h2").textContent = monster.name;
-  field.querySelector(".skill-grid").innerHTML = monster.skills.map(skillArticle).join("");
-}
-
-function skillArticle(skill) {
-  return `
-    <article>
-      <strong>${skill.name}</strong>
-      <span>${skill.attribute}</span>
-      <p>${skill.description}</p>
-    </article>
-  `;
+  const input = document.querySelector(".command-bar input");
+  if (side === "player") input.placeholder = `輸入指令，例如：${team[0].name} 用 ${team[0].skills[0].name} 逼退對手`;
 }
 
 function stripNumbers(text) {
-  return text.replace(/[+-]?\d+\s*(點傷害|HP|生命|耐久值?)/g, "").replace(/\s+/g, " ").trim();
+  return text.replace(/[+-]?\d+\s*(點傷害|HP|生命|耐久值?|傷害)/g, "").replace(/\s+/g, " ").trim();
 }
 
 function rememberTurn(command, result) {
-  const skills = result.events
-    .filter((event) => event.type === "skill" || event.type === "heal")
-    .map((event) =>
-      event.type === "heal"
-        ? `${event.actor} 在 ${positionOf(event.actor)} 使用 ${event.skill} 回復 ${event.amount} HP`
-        : `${event.actor} 在 ${positionOf(event.actor)} 使用 ${event.skill} 攻向 ${event.target}，${event.hit ? `命中造成 ${event.damage} HP 變化` : "未命中"}`,
-    )
-    .join("；");
-  battle.log.push(`第 ${battle.turn} 輪：${command}。${skills}。位置：我方 ${positionText(battle.positions.player)}，對手 ${positionText(battle.positions.opponent)}。狀態：我方 ${statusText("player")}，對手 ${statusText("opponent")}。環境：${battle.environmentState}`);
+  const events = result.events.map((event) => `${event.actor}:${event.skill || event.type}`).join("；");
+  battle.log.push(`第 ${battle.turn} 輪：${command}。${events}。位置：我方 ${positionText(battle.positions.player)}，對手 ${positionText(battle.positions.opponent)}。狀態：我方 ${statusText("player")}，對手 ${statusText("opponent")}。環境：${battle.environmentState}`);
   battle.log = battle.log.slice(-12);
-}
-
-function updatePositions(events) {
-  events.filter((event) => event.type === "move").forEach((event) => {
-    const side = event.actor === battle.playerTeam[0].name ? "player" : "opponent";
-    battle.positions[side] = positionFromMovement(event.movement);
-  });
 }
 
 function applyStateUpdates(updates = {}) {
   if (updates.position) {
-    battle.positions.player = normalizePosition(updates.position.player, battle.positions.player);
-    battle.positions.opponent = normalizePosition(updates.position.opponent, battle.positions.opponent);
+    battle.positions.player = positionText(updates.position.player || battle.positions.player);
+    battle.positions.opponent = positionText(updates.position.opponent || battle.positions.opponent);
   }
-  if (updates.terrain?.environment_state) {
-    battle.environmentState = updates.terrain.environment_state;
-  }
+  if (updates.terrain?.environment_state) battle.environmentState = scrubPositionText(updates.terrain.environment_state);
   if (updates.statuses) {
     battle.statuses.player = updates.statuses.player || [];
     battle.statuses.opponent = updates.statuses.opponent || [];
   }
-  updateArenaState();
-}
-
-function normalizePosition(value, fallback) {
-  if (!value) return fallback;
-  if (typeof value === "string") return { zone: value, distance: fallback.distance || "medium", cover: value.includes("cover") ? "partial" : "none", airborne: false };
-  return {
-    zone: value.zone || value.position || fallback.zone || "center",
-    distance: value.distance || fallback.distance || "medium",
-    cover: value.cover || fallback.cover || "none",
-    airborne: Boolean(value.airborne),
-  };
-}
-
-function positionFromMovement(movement) {
-  if (movement && typeof movement === "object") {
-    if (movement.position) return normalizePosition(movement.position, { zone: "center", distance: "medium", cover: "none", airborne: false });
-    if (movement.zone || movement.distance || movement.cover || "airborne" in movement) {
-      return normalizePosition(movement, { zone: "center", distance: "medium", cover: "none", airborne: false });
-    }
-  }
-  return { zone: "center", distance: "medium", cover: "none", airborne: false };
 }
 
 function movementText(movement) {
-  if (movement && typeof movement === "object") {
-    return movement.position ? positionText(movement.position) : movement.destination || movement.type || "位置調整";
-  }
+  if (movement && typeof movement === "object") return movement.position ? positionText(movement.position) : movement.destination || movement.type || "位置調整";
   return movement || "位置調整";
 }
 
-function positionOf(name) {
-  if (name === battle.playerTeam[0].name) return positionText(battle.positions.player);
-  if (name === battle.opponentTeam[0].name) return positionText(battle.positions.opponent);
-  return "位置未明";
+function positionText(position) {
+  if (!position) return "位置未明";
+  if (typeof position === "string") return scrubPositionText(position);
+  if (typeof position === "object") {
+    return scrubPositionText(position.description || position.position || Object.values(position).filter((value) => value !== false && value != null).join("，"));
+  }
+  return scrubPositionText(position);
 }
 
 function updateArenaState() {
+  document.querySelector("[data-turn-count]").textContent = battle.turn;
   document.querySelector("[data-field-state]").textContent = fieldStateText();
-  document.querySelector('[data-status="top"]').textContent = `狀態：${statusText("opponent")}`;
-  document.querySelector('[data-status="bottom"]').textContent = `狀態：${statusText("player")}`;
+  document.querySelector('[data-position="player"]').textContent = positionText(battle.positions.player);
+  document.querySelector('[data-position="opponent"]').textContent = positionText(battle.positions.opponent);
+  document.querySelector('[data-status="player"]').textContent = statusText("player");
+  document.querySelector('[data-status="opponent"]').textContent = statusText("opponent");
+  document.querySelector("[data-summary]").textContent = stripNumbers(battle.summary);
 }
 
 function fieldStateText() {
-  return battle.environmentState;
+  return scrubPositionText(battle.environmentState);
 }
 
-function positionText(position) {
-  const normalized = normalizePosition(position, { zone: "center", distance: "medium", cover: "none", airborne: false });
-  const zone = label(zoneLabels, normalized.zone);
-  const cover = label(coverLabels, normalized.cover);
-  const altitude = normalized.airborne ? "空中" : "地面";
-  return `${zone}（${cover}，${altitude}）`;
-}
-
-function label(labels, value) {
-  return labels[value] || value || "未明";
+function scrubPositionText(value) {
+  return String(value)
+    .replace(/\bcenter\b/g, "場地中央")
+    .replace(/\bmedium\b/g, "中距離")
+    .replace(/\bfrontline\b/g, "前線")
+    .replace(/\bbackline\b/g, "後方")
+    .replace(/\bentry_edge\b/g, "入口邊線")
+    .replace(/\bflank\b/g, "側翼")
+    .replace(/\bclose\b/g, "近距離")
+    .replace(/\bfar\b/g, "遠距離")
+    .replace(/\bnone\b/g, "沒有掩護")
+    .replace(/\bpartial\b/g, "部分掩護")
+    .replace(/\bfull\b/g, "完整掩護")
+    .replace(/\btrue\b/g, "空中")
+    .replace(/\bfalse\b/g, "地面");
 }
 
 function battleStateSnapshot() {
@@ -564,9 +512,4 @@ function updateHealth(side, monsterId, hp) {
     row.querySelector("meter").value = nextHp;
     row.querySelector("b").textContent = nextHp;
   });
-  const active = document.querySelector(`[data-active="${side}"]`);
-  if (active?.querySelector("h2")?.textContent === target?.name) {
-    active.querySelector("meter").value = nextHp;
-    active.querySelector("b").textContent = `${nextHp} HP`;
-  }
 }
