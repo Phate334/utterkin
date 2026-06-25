@@ -1,5 +1,4 @@
 import json
-import os
 import random
 import re
 import select
@@ -11,6 +10,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from src.config import get_settings
 from src.monsters import Monster, Skill, load_monsters
 
 
@@ -256,7 +256,7 @@ def reaction_text(text: str, monster_name: str, events: list[dict[str, Any]]) ->
 
 
 def pi_json(name: str, instructions: dict[str, Any], payload: dict[str, Any], schema: dict[str, Any]) -> dict[str, Any]:
-    command = os.getenv("PI_RPC_COMMAND")
+    command = get_settings().pi_rpc_command
     if not command:
         raise RuntimeError("PI_RPC_COMMAND is required, for example: pi --mode rpc --no-session --no-context-files --provider local-llm --model local-model")
 
@@ -318,7 +318,7 @@ def extract_json_object(text: str) -> dict[str, Any]:
 
 
 def llm_timeout() -> float:
-    return float(os.getenv("LLM_TIMEOUT", "60"))
+    return get_settings().llm_timeout
 
 
 def resolution_schema() -> dict[str, Any]:
