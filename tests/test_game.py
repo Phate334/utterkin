@@ -23,9 +23,7 @@ class Tests(unittest.IsolatedAsyncioTestCase):
             trust_env=False,
         )
         self.addAsyncCleanup(self.api.aclose)
-        self.settings = patch.object(get_settings(), "llm_api_base", "http://llm/v1")
-        self.settings.start()
-        self.addCleanup(self.settings.stop)
+        self.enterContext(patch.object(get_settings(), "llm_api_base", "http://llm/v1"))
         self.addCleanup(games.clear)
         self.order = {"turn": 1, "command": "突襲"}
 
@@ -75,7 +73,37 @@ class Tests(unittest.IsolatedAsyncioTestCase):
             409,
         )
 
-    async def test_agent_contract_and_rollback(self):
+    async def test_llm_request_settings(self):
+        await self.start("ai")
+        for effort in ("none", "medium"):
+            with (
+                self.subTest(effort=effort),
+                patch.object(get_settings(), "llm_reasoning_effort", effort),
+                patch.object(
+                    httpx.AsyncHTTPTransport,
+                    "handle_async_request",
+                    return_value=httpx.Response(503),
+                ) as send,
+            ):
+                response = await self.api.post(self.url, json=self.order)
+                self.assertEqual(response.status_code, 502)
+                send.assert_awaited_once()
+                req = send.await_args.args[0]
+                self.assertEqual(
+                    req.extensions["timeout"],
+                    dict.fromkeys(("connect", "read", "write", "pool")),
+                )
+                body = json.loads(req.content)
+                self.assertEqual(
+                    body["chat_template_kwargs"]["reasoning_effort"], effort
+                )
+                self.assertEqual(req.url.path, "/v1/chat/completions")
+                self.assertEqual(body["response_format"]["type"], "json_schema")
+                self.assertIn(
+                    "skills", json.loads(body["messages"][1]["content"])["actor"]
+                )
+
+    async def test_invalid_model_reply_rolls_back_and_allows_retry(self):
         await self.start("ai")
         original = games[self.key].model_dump()
         replies = [
@@ -85,39 +113,26 @@ class Tests(unittest.IsolatedAsyncioTestCase):
             CounterPlans(standard=plan(0), creative=plan(0)).model_dump_json(),
         ]
 
-        def handler(req):
-            body = json.loads(req.content)
-            self.assertEqual(req.url.path, "/v1/chat/completions")
-            self.assertEqual(body["response_format"]["type"], "json_schema")
-            self.assertIn("skills", json.loads(body["messages"][1]["content"])["actor"])
-            return httpx.Response(
-                200, json={"choices": [{"message": {"content": replies.pop(0)}}]}
-            )
-
-        client = httpx.AsyncClient(
-            transport=httpx.MockTransport(handler), trust_env=False
-        )
-        with patch("src.main.httpx.AsyncClient", return_value=client):
-            self.assertEqual(
-                (await self.api.post(self.url, json=self.order)).status_code, 502
-            )
-        self.assertEqual(games[self.key].model_dump(), original)
-        client = httpx.AsyncClient(
-            transport=httpx.MockTransport(handler), trust_env=False
-        )
-        with patch("src.main.httpx.AsyncClient", return_value=client):
-            state = (await self.api.post(self.url, json=self.order)).json()
+        responses = [
+            httpx.Response(200, json={"choices": [{"message": {"content": reply}}]})
+            for reply in replies
+        ]
+        with patch.object(
+            httpx.AsyncHTTPTransport, "handle_async_request", side_effect=responses
+        ):
+            response = await self.api.post(self.url, json=self.order)
+            self.assertEqual(response.status_code, 502)
+            self.assertEqual(games[self.key].model_dump(), original)
+            self.assertNotIn(self.key, busy)
+            response = await self.api.post(self.url, json=self.order)
+            self.assertEqual(response.status_code, 200)
+            state = response.json()
         self.assertIn("高架站台", state["terrain"])
         self.assertTrue(state["player"][0]["boost"])
         self.assertEqual(state["turn"], 2)
 
-    async def test_timeout_and_busy(self):
-        await self.start("ai")
-        with patch("src.main.advance", side_effect=TimeoutError):
-            self.assertEqual(
-                (await self.api.post(self.url, json=self.order)).status_code, 502
-            )
-        self.assertNotIn(self.key, busy)
+    async def test_busy(self):
+        await self.start()
         busy.add(self.key)
         self.addCleanup(busy.clear)
         self.assertEqual(

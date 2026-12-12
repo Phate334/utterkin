@@ -90,7 +90,6 @@ async def play(key: str, order: Order) -> Battle:
         raise HTTPException(422, str(exc)) from exc
     except (
         httpx.HTTPError,
-        TimeoutError,
         ValueError,
         KeyError,
         IndexError,
