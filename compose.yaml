@@ -5,6 +5,7 @@ services:
       - "127.0.0.1:8080:8080"
     environment:
       LLM_API_BASE: http://llm:8080/v1
+      LLM_API_KEY: "${LLM_API_KEY:-local}"
       LLM_MODEL: inkling-2-mini
       LLM_TIMEOUT: ${LLM_TIMEOUT:-90}
     depends_on:
@@ -15,6 +16,7 @@ services:
     ports:
       - "127.0.0.1:8071:8080"
     environment:
+      LLAMA_API_KEY: "${LLM_API_KEY:-}"
       HF_TOKEN: ${HF_TOKEN:-}
       LLAMA_ARG_HF_REPO: unsloth/Inkling-2-Mini-GGUF
       LLAMA_ARG_HF_FILE: Inkling-2-Mini-UD-Q4_K_M.gguf
