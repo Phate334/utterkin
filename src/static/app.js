@@ -60,6 +60,8 @@ ${m.skills.map((s) => `<details><summary>${s.name}<span>${s.attribute} · ${s.ty
 }
 function status(u) {
   return [
+    u.covered && "掩護",
+    u.prediction && "預判「" + u.prediction + "」",
     u.guard && "防守",
     u.boost && "強化",
     u.slowed && "受控",
@@ -76,7 +78,7 @@ function squad(side) {
   return `<section class="unit"><small>${side === "player" ? "我方　 /　 YOU" : "對手　 /　 RIVAL"} ${!battle.winner && side === battle.initiative ? "◆ 先手" : ""}</small>
 ${portrait(m.id)}<h2>${m.name} <em>${m.attributes.join(" · ")}</em></h2>
 <div class="hp"><div style="width:${a.hp}%"></div></div><b>${a.hp} HP</b>　弱點 ${m.weaknesses.join(" / ")}
-<p>${esc(a.position)} ${status(a)} </p>
+<p>${esc(a.position)} · ${a.ready ? "機變可用" : "機變回復中"}<br>${a.last_element ? "上次源質「" + a.last_element + "」" : ""} ${status(a)}</p>
 <details><summary>查看技能與冷卻</summary>${m.skills.map((s, i) => `<p><b>${s.name} · ${s.attribute}　${a.cooldowns[i] ? "冷卻 " + a.cooldowns[i] : "可用"}</b><br>${s.description}</p>`).join("")}</details>
 <footer>${team.map((u) => `<span class="${u.hp ? "" : "out"}">${monster(u.id).name} ${u.hp} ${u.hp && u !== a ? status(u) : ""}</span>`).join("")}</footer></section>`;
 }
@@ -102,10 +104,16 @@ function arena() {
 ${
   end
     ? '<button class="cta" id="go">同隊再戰　→</button>'
-    : `<form><label for="cmd">下達指令</label><p>${mode === "practice" ? "輸入技能名、防守、移動或換手。其他指令自動選招。" : "描述目標和戰術，讓怪獸依場地自行判斷。"}</p>
+    : `<form><label for="cmd">你想怎麼打？</label><p>${mode === "practice" ? "練習模式辨識招式與手法關鍵字，未指定招式就自動選招。" : "描述目標、地形或對手的習慣。每次可用一招，搭配一種手法。"}</p>
+<div class="send"><textarea rows="2" id="cmd" required maxlength="200" placeholder="${a.ready && battle.field.crates ? "例如：躲到貨櫃後，趁牠繞路時出手" : "例如：挑對方的弱點攻擊，保留防守技能"}"></textarea><button class="cta">送出　↗</button></div>
+<details class="stunts"><summary>可用手法 · ${Object.keys(battle.tactics).join(" / ")}</summary>${Object.entries(
+        battle.tactics,
+      )
+        .map(([k, v]) => `<p><b>${k}</b>　${v}</p>`)
+        .join("")}<p>特殊手法消耗機變，下次採用常規行動即可回復。</p></details>
 <div class="moves">${moves.map((s, i) => `<button type="button" data-move="${i}" title="${s.description}" ${unavailable(i) ? "disabled" : ""}>${s.name}${i < 4 ? `<br><small>${a.cooldowns[i] ? "冷卻 " + a.cooldowns[i] : s.attribute + " · " + s.base_power}</small>` : ""}</button>`).join("")}</div>
-<p id="hint">點選技能帶入指令。冷卻按自身行動計算，替補期間暫停。</p>
-<div class="send"><input id="cmd" required maxlength="200" autocomplete="off" placeholder="${mode === "ai" ? "例如：繞過貨櫃，從側面突襲" : "輸入技能名稱或按上方快捷鍵"}"><button class="cta">送出　↗</button></div></form>`
+<p id="hint">可選填技能。冷卻按自身行動計算。</p>
+</form>`
 }</section>
 <aside><small>COMBAT LOG　 /　 戰況</small>${
     battle.history.length
@@ -113,7 +121,7 @@ ${
           .reverse()
           .map(
             (e) =>
-              `<article><em>${e.side === "player" ? "我方" : "對手"} · ${monster(e.actor).name}</em><h3>${e.move}</h3>${esc(e.result)}<p>${esc(e.intent === e.move ? "" : e.intent)}「${esc(e.reaction)}」</p></article>`,
+              `<article><em>${e.side === "player" ? "我方" : "對手"} · ${monster(e.actor).name}${e.counter ? " · 奇招反制" : ""}</em><h3>${e.move}</h3>${esc(e.result)}<p>${esc(e.intent === e.move ? "" : e.intent)}「${esc(e.reaction)}」</p></article>`,
           )
           .join("")
       : "<p>等待第一道指令。</p>"
@@ -124,10 +132,28 @@ ${
         (btn.onclick = () => {
           const s = moves[btn.dataset.move];
           $("#hint").textContent = s.description;
-          $("#cmd").value = s.name;
+          const cmd = $("#cmd");
+          const draft = cmd.value.replace(/【[^】]+】$/u, "").trimEnd();
+          const combined = draft + "【" + s.name + "】";
+          if (combined.length > 200) {
+            $("#hint").textContent = "指令超過 200 字，請先縮短再加入技能。";
+            return;
+          }
+          cmd.value = combined;
           $("#cmd").focus();
         }),
     );
+    $("#cmd").onkeydown = (e) => {
+      if (
+        e.key === "Enter" &&
+        !e.shiftKey &&
+        !e.isComposing &&
+        e.keyCode !== 229
+      ) {
+        e.preventDefault();
+        $("form").requestSubmit();
+      }
+    };
     $("form").onsubmit = (e) => {
       e.preventDefault();
       const command = $("#cmd").value.trim();

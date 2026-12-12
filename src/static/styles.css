@@ -80,7 +80,7 @@ h2 {
 }
 button,
 select,
-input {
+textarea {
   font: inherit;
   border: 1px solid #424b57;
   background: #222933;
@@ -292,7 +292,7 @@ label {
   margin: 0;
   flex-shrink: 0;
 }
-input {
+textarea {
   min-width: 0;
   flex: 1;
   background: #10141b;
@@ -386,11 +386,24 @@ input {
   .send {
     gap: 5px;
   }
-  input {
+  textarea {
     font-size: 16px;
     padding: 10px;
   }
   .moves button {
     flex: 1 0 28%;
   }
+}
+
+textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+.stunts {
+  margin: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.stunts b {
+  color: var(--lime);
 }

@@ -5,16 +5,14 @@ from unittest.mock import patch
 
 import httpx
 
-from src.agents import Decision
+from src.agents import CounterPlans, Decision
 from src.battle import Unit, resolve
 from src.config import get_settings
 from src.main import app, busy, games
 
 
 def plan(action):
-    return Decision(
-        action=action, intent="突襲", reaction="走！", position="側翼", terrain="濃霧"
-    )
+    return Decision(action=action, intent="突襲", reaction="走！", tactic="direct")
 
 
 class Tests(unittest.IsolatedAsyncioTestCase):
@@ -84,7 +82,7 @@ class Tests(unittest.IsolatedAsyncioTestCase):
             plan(4).model_dump_json(),
             '{"hp":0}',
             plan(5).model_dump_json(),
-            plan(0).model_dump_json(),
+            CounterPlans(standard=plan(0), creative=plan(0)).model_dump_json(),
         ]
 
         def handler(req):
@@ -109,7 +107,7 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         )
         with patch("src.main.httpx.AsyncClient", return_value=client):
             state = (await self.api.post(self.url, json=self.order)).json()
-        self.assertEqual(state["terrain"], "濃霧")
+        self.assertIn("高架站台", state["terrain"])
         self.assertTrue(state["player"][0]["boost"])
         self.assertEqual(state["turn"], 2)
 
