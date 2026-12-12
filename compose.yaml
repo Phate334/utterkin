@@ -1,52 +1,31 @@
 services:
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    build: .
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
       LLM_API_BASE: http://llm:8080/v1
-      LLM_API_KEY: local
-      LLM_MODEL: local-model
-      PI_RPC_COMMAND: pi --mode rpc --no-session --no-context-files --provider local-llm --model local-model
+      LLM_MODEL: inkling-2-mini
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-90}
     depends_on:
       - llm
 
-  # asr:
-  #   image: ghcr.io/speaches-ai/speaches:0.8.3-cuda
-  #   volumes:
-  #     - asr-cache:/home/ubuntu/.cache/huggingface/hub
-  #   environment:
-  #     LOG_LEVEL: info
-  #     ENABLE_UI: false
-  #     PRELOAD_MODELS: '["deepdml/faster-whisper-large-v3-turbo-ct2"]'
-  #   ports:
-  #     - 8070:8000
-  #   devices:
-  #     - "nvidia.com/gpu=all"
-
   llm:
-    image: ghcr.io/ggml-org/llama.cpp:server-cuda13-b9737
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda13-v1.1.1
     ports:
-      - "8071:8080"
+      - "127.0.0.1:8071:8080"
     environment:
       HF_TOKEN: ${HF_TOKEN:-}
-      LLAMA_ARG_HF_REPO: unsloth/gemma-4-E4B-it-qat-GGUF
-      LLAMA_ARG_HF_FILE: gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf
-      LLAMA_ARG_FLASH_ATTN: off
+      LLAMA_ARG_HF_REPO: unsloth/Inkling-2-Mini-GGUF
+      LLAMA_ARG_HF_FILE: Inkling-2-Mini-UD-Q4_K_M.gguf
+      LLAMA_ARG_ALIAS: inkling-2-mini
       LLAMA_ARG_HOST: 0.0.0.0
-      LLAMA_ARG_CTX_SIZE: 32768
+      LLAMA_ARG_CTX_SIZE: 16384
       LLAMA_ARG_N_PARALLEL: 1
-      # LLAMA_ARG_CACHE_TYPE_K: q8_0
-      # LLAMA_ARG_CACHE_TYPE_V: q8_0
-      LLAMA_ARG_SPEC_TYPE: draft-mtp
-      LLAMA_ARG_CHAT_TEMPLATE_KWARGS: '{"enable_thinking": false}'
     volumes:
       - translate-cache:/root/.cache
     devices:
       - "nvidia.com/gpu=all"
 
 volumes:
-  # asr-cache:
   translate-cache:
