@@ -193,7 +193,7 @@ async def decide(
                 {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
             ],
             "temperature": 0.78 if rival else 0.25,
-            "max_tokens": 2048,
+            "max_tokens": 16384,
             "response_format": {
                 "type": "json_schema",
                 "json_schema": {

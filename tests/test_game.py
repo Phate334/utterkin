@@ -97,6 +97,7 @@ class Tests(unittest.IsolatedAsyncioTestCase):
                     body["chat_template_kwargs"]["reasoning_effort"], effort
                 )
                 self.assertEqual(req.url.path, "/v1/chat/completions")
+                self.assertEqual(body["max_tokens"], 16384)
                 self.assertEqual(body["response_format"]["type"], "json_schema")
                 self.assertIn(
                     "skills", json.loads(body["messages"][1]["content"])["actor"]
