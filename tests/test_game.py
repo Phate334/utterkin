@@ -55,15 +55,14 @@ class Tests(unittest.IsolatedAsyncioTestCase):
             (await self.api.post(self.url, json=self.order)).status_code, 409
         )
 
-    async def test_end(self):
+    async def test_final_knockout_rejects_further_turns(self):
         await self.start()
-        for i in range(1, 40):
-            state = (
-                await self.api.post(self.url, json={"turn": i, "command": "攻擊"})
-            ).json()
-            if state["winner"]:
-                break
-        self.assertTrue(state["winner"])
+        opponents = games[self.key].opponent
+        opponents[0].hp = 1
+        for reserve in opponents[1:]:
+            reserve.hp = 0
+        state = (await self.api.post(self.url, json=self.order)).json()
+        self.assertEqual(state["winner"], "player")
         self.assertEqual(
             (
                 await self.api.post(

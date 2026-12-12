@@ -1,7 +1,7 @@
 import json
 import random
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import httpx
 
@@ -70,12 +70,10 @@ class Tactics(unittest.IsolatedAsyncioTestCase):
 
     async def test_model_counter_only_sees_public_result(self):
         battle = Battle(player=[self.a], opponent=[self.b], mode="ai")
-        seen = []
 
         def handler(request):
             data = json.loads(request.content)
             ctx = json.loads(data["messages"][1]["content"])
-            seen.append(ctx)
             if ctx["side"] == "player":
                 answer = move("shelter")
             else:
@@ -88,12 +86,13 @@ class Tactics(unittest.IsolatedAsyncioTestCase):
                 json={"choices": [{"message": {"content": answer.model_dump_json()}}]},
             )
 
+        send = Mock(side_effect=handler)
         with patch.object(get_settings(), "llm_api_base", "http://llm/v1"):
             async with httpx.AsyncClient(
-                transport=httpx.MockTransport(handler), trust_env=False
+                transport=httpx.MockTransport(send), trust_env=False
             ) as client:
                 result = await advance(battle, "私密指令", client, self.rng)
-        self.assertEqual(len(seen), 2)
+        self.assertEqual(send.call_count, 2)
         self.assertTrue(result.history[-1].counter)
         self.assertEqual(result.field.crates, 1)
         self.assertEqual(battle.field.crates, 2)
