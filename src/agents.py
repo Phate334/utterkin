@@ -187,6 +187,7 @@ async def decide(
         headers={"Authorization": "Bearer " + settings.llm_api_key},
         json={
             "model": settings.llm_model,
+            "chat_template_kwargs": {"reasoning_effort": settings.llm_reasoning_effort},
             "messages": [
                 {"role": "system", "content": SYSTEM + (RIVAL if rival else PLAYER)},
                 {"role": "user", "content": json.dumps(data, ensure_ascii=False)},

@@ -30,7 +30,8 @@ curl -f http://127.0.0.1:8071/health
 LLM_API_BASE=http://127.0.0.1:8071/v1 uv run uvicorn src.main:app --port 8080
 ```
 
-- 模型別名由 LLM_MODEL 設定，預設 inkling-2-mini。在專案根目錄的 `.env` 設定 `LLM_API_KEY` 後，執行 `docker compose up -d`。app 會使用此值傳送 Bearer Token，llama.cpp 會透過 `LLAMA_API_KEY` 驗證。未設定或留空時，app 沿用 `local`，llama.cpp 不啟用驗證。LLM_TIMEOUT 是整回合上限，預設 90 秒。
+- 模型別名由 LLM_MODEL 設定，預設 inkling-2-mini。在專案根目錄的 `.env` 設定 `LLM_API_KEY` 後，執行 `docker compose up -d`。app 會使用此值傳送 Bearer Token，llama.cpp 會透過 `LLAMA_API_KEY` 驗證。未設定或留空時，app 沿用 `local`，llama.cpp 不啟用驗證。應用程式不限制回合與 HTTP 請求時間。若模型服務一直沒有回應，該場對戰會持續等待。
+- 在 `.env` 設定 `LLM_REASONING_EFFORT` 後執行 `docker compose up -d`。透過 `chat_template_kwargs.reasoning_effort` 傳給模型，支援 `none`、`minimal`、`low`、`medium`、`high`、`xhigh`、`max`。預設 `none` 為最低值，依 [Inkling 2 Mini 官方說明](https://huggingface.co/thinkingmachines/Inkling-2-Mini)，仍可能產生推理。
 - 模型服務需支援 OpenAI chat completions 與 JSON Schema。原本的 PI_RPC_COMMAND 和 pi-models.json 已移除。
 - 指令、雙方資料、站位、場景及最近六筆事件會送往指定端點。模型只能提出技能與手法、公開動作描述及台詞。模型無法呼叫工具。
 - AI 模式每方各推論一次。開場玩家先動，對手獲得一次防守。任何一方倒下就結束該回合，依序換手，全隊退場即落敗。

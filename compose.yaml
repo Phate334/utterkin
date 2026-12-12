@@ -7,7 +7,7 @@ services:
       LLM_API_BASE: http://llm:8080/v1
       LLM_API_KEY: "${LLM_API_KEY:-local}"
       LLM_MODEL: inkling-2-mini
-      LLM_TIMEOUT: ${LLM_TIMEOUT:-90}
+      LLM_REASONING_EFFORT: "${LLM_REASONING_EFFORT:-none}"
     depends_on:
       - llm
 

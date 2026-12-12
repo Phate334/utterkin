@@ -1,4 +1,3 @@
-import asyncio
 import random
 from collections import OrderedDict
 from pathlib import Path
@@ -80,12 +79,7 @@ async def play(key: str, order: Order) -> Battle:
     try:
         rng = random.Random()
         if b.mode == "ai":
-            async with (
-                asyncio.timeout(get_settings().llm_timeout),
-                httpx.AsyncClient(
-                    timeout=get_settings().llm_timeout, trust_env=False
-                ) as client,
-            ):
+            async with httpx.AsyncClient(timeout=None, trust_env=False) as client:
                 result = await advance(b, order.command.strip(), client, rng)
         else:
             result = await advance(b, order.command.strip(), None, rng)
