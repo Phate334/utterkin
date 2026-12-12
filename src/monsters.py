@@ -1,6 +1,5 @@
 import json
 from pathlib import Path
-from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -19,9 +18,10 @@ class Skill(BaseModel):
     description: str
     category: str | None = None
     target_type: str | None = None
-    base_power: int | None = None
+    base_power: int = Field(gt=0)
+    cooldown: int = Field(ge=0)
     accuracy: int | None = None
-    effects: list[dict[str, Any]] = Field(default_factory=list)
+    effects: list[str] = Field(default_factory=list)
     semantic_tags: list[str] = Field(default_factory=list)
 
 

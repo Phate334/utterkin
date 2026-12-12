@@ -136,4 +136,74 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(a.boost and a.slowed and t.guard)
         resolve(a, t, plan(1), rng)
         self.assertFalse(a.boost or a.slowed or t.guard)
-        self.assertGreater(t.hp, 80)
+        self.assertEqual(t.hp, 76)
+
+    async def test_rotation_and_initiative(self):
+        await self.start()
+        b = games[self.key]
+        self.assertTrue(b.opponent[0].guard)
+        b.opponent[0].hp = 1
+        result = (
+            await self.api.post(self.url, json={"turn": 1, "command": "震頻破陣"})
+        ).json()
+        self.assertEqual(result["initiative"], "opponent")
+        result = (
+            await self.api.post(self.url, json={"turn": 2, "command": "換手"})
+        ).json()
+        self.assertEqual(result["history"][-2]["side"], "opponent")
+        self.assertEqual([u["id"] for u in result["player"]], [2, 3, 1])
+        self.assertEqual(result["lineup"], [1, 2, 3])
+
+    async def test_cooldown_rollback(self):
+        await self.start()
+        await self.api.post(self.url, json={"turn": 1, "command": "暴走回授"})
+        before = games[self.key].model_dump()
+        response = await self.api.post(
+            self.url, json={"turn": 2, "command": "暴走回授"}
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(games[self.key].model_dump(), before)
+        await self.api.post(self.url, json={"turn": 2, "command": "防守"})
+        self.assertEqual(games[self.key].player[0].cooldowns[3], 1)
+
+    def test_marked_relay(self):
+        scout, hunter, target = Unit(id=12), Unit(id=1), Unit(id=4)
+        team = [scout, hunter]
+        resolve(scout, target, plan(3), random.Random(0), team)
+        self.assertTrue(target.mark and hunter.guard)
+        self.assertIs(team[0], hunter)
+        hp = target.hp
+        resolve(hunter, target, plan(2), random.Random(0))
+        self.assertEqual(hp - target.hp, 42)
+        self.assertFalse(target.mark)
+
+    def test_rot_and_cleanse(self):
+        elk, bug = Unit(id=10), Unit(id=8)
+        resolve(elk, bug, plan(0), random.Random(1))
+        self.assertEqual(bug.rot, 2)
+        resolve(bug, elk, plan(0), random.Random(2))
+        self.assertEqual(bug.rot, 0)
+        bug.rot = 2
+        bug.hp = 100
+        resolve(elk, bug, plan(1), random.Random(0))
+        self.assertEqual(bug.rot, 0)
+        self.assertEqual(bug.hp, 42)
+
+    def test_catalog_actions(self):
+        from src.battle import CATALOG
+
+        for actor in CATALOG:
+            for enemy in CATALOG:
+                if actor == enemy:
+                    continue
+                for i in range(4):
+                    a, t = Unit(id=actor), Unit(id=enemy)
+                    ally, bench = Unit(id=1, hp=99), Unit(id=2, hp=5)
+                    move, _ = resolve(
+                        a, t, plan(i), random.Random(5), [a, ally], [t, bench]
+                    )
+                    self.assertEqual(move, CATALOG[actor].skills[i].name)
+                    self.assertEqual(a.cooldowns[i], [0, 1, 1, 2][i])
+                    self.assertTrue(
+                        0 < t.hp < 100 and 0 < bench.hp <= 5 and ally.hp <= 100
+                    )

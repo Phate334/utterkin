@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from src.battle import CATALOG, Battle, Unit, advance
+from src.battle import CATALOG, Battle, IllegalMove, Unit, advance
 from src.config import get_settings
 
 STATIC_DIR = Path(__file__).parent / "static"
@@ -55,10 +55,12 @@ async def start(data: Start):
     key = token_urlsafe(24)
     opponents = random.sample(sorted(CATALOG.keys() - set(data.team)), 3)
     games[key] = Battle(
+        lineup=data.team,
         player=[Unit(id=i) for i in data.team],
         opponent=[Unit(id=i) for i in opponents],
         mode=data.mode,
     )
+    games[key].opponent[0].guard = True
     return {"id": key, "battle": games[key]}
 
 
@@ -90,6 +92,8 @@ async def play(key: str, order: Order) -> Battle:
         games[key] = result
         games.move_to_end(key)
         return result
+    except IllegalMove as exc:
+        raise HTTPException(422, str(exc)) from exc
     except (
         httpx.HTTPError,
         TimeoutError,

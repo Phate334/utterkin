@@ -58,15 +58,27 @@ ${m.skills.map((s) => `<details><summary>${s.name}<span>${s.attribute} · ${s.ty
   $("select").value = mode;
   $("select").onchange = (e) => (mode = e.target.value);
 }
+function status(u) {
+  return [
+    u.guard && "防守",
+    u.boost && "強化",
+    u.slowed && "受控",
+    u.mark && "標記",
+    u.rot && "腐蝕 ×" + u.rot,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 function squad(side) {
   const team = battle[side],
     a = team.find((u) => u.hp) || team.at(-1),
     m = monster(a.id);
-  return `<section class="unit"><small>${side === "player" ? "我方　 /　 YOU" : "對手　 /　 RIVAL"}</small>
+  return `<section class="unit"><small>${side === "player" ? "我方　 /　 YOU" : "對手　 /　 RIVAL"} ${!battle.winner && side === battle.initiative ? "◆ 先手" : ""}</small>
 ${portrait(m.id)}<h2>${m.name} <em>${m.attributes.join(" · ")}</em></h2>
 <div class="hp"><div style="width:${a.hp}%"></div></div><b>${a.hp} HP</b>　弱點 ${m.weaknesses.join(" / ")}
-<p>${esc(a.position)} ${a.guard ? "◆ 防守" : ""} ${a.boost ? "◆ 強化" : ""} ${a.slowed ? "◆ 受控" : ""}</p>
-<footer>${team.map((u) => `<span class="${u.hp ? "" : "out"}">${monster(u.id).name} ${u.hp}</span>`).join("")}</footer></section>`;
+<p>${esc(a.position)} ${status(a)} </p>
+<details><summary>查看技能與冷卻</summary>${m.skills.map((s, i) => `<p><b>${s.name} · ${s.attribute}　${a.cooldowns[i] ? "冷卻 " + a.cooldowns[i] : "可用"}</b><br>${s.description}</p>`).join("")}</details>
+<footer>${team.map((u) => `<span class="${u.hp ? "" : "out"}">${monster(u.id).name} ${u.hp} ${u.hp && u !== a ? status(u) : ""}</span>`).join("")}</footer></section>`;
 }
 function arena() {
   const a = battle.player.find((u) => u.hp);
@@ -75,17 +87,24 @@ function arena() {
     ? []
     : [
         ...monster(a.id).skills,
+
         { name: "防守", description: "下次受到攻擊時減傷 60%" },
         { name: "移動", description: "繞到側翼，下次攻擊強化 50%" },
+        {
+          name: "換手",
+          description: "消耗本次行動，下一位存活隊友上場。狀態與冷卻保留。",
+        },
       ];
+  const unavailable = (i) =>
+    i === 6 ? battle.player.filter((u) => u.hp).length < 2 : !!a.cooldowns[i];
   frame(`<div class="title"><div><small>高架站台　 /　 ROUND ${pad(battle.turn - (end ? 1 : 0))}</small><h2>${end ? (end === "player" ? "小隊勝利" : "小隊落敗") : esc(battle.terrain)}</h2></div><button id="exit">重新組隊</button></div>
 <div class="layout"><section><div class="field">${squad("player")}${squad("opponent")}</div>
 ${
   end
     ? '<button class="cta" id="go">同隊再戰　→</button>'
-    : `<form><label for="cmd">下達指令</label><p>${mode === "practice" ? "練習模式只辨識技能名、防守與移動。其餘指令自動攻擊。" : "描述目標和戰術，讓怪獸依場地自行判斷。"}</p>
-<div class="moves">${moves.map((s, i) => `<button type="button" data-move="${i}">${s.name}</button>`).join("")}</div>
-<p id="hint">點選技能可查看描述並帶入指令。</p>
+    : `<form><label for="cmd">下達指令</label><p>${mode === "practice" ? "輸入技能名、防守、移動或換手。其他指令自動選招。" : "描述目標和戰術，讓怪獸依場地自行判斷。"}</p>
+<div class="moves">${moves.map((s, i) => `<button type="button" data-move="${i}" title="${s.description}" ${unavailable(i) ? "disabled" : ""}>${s.name}${i < 4 ? `<br><small>${a.cooldowns[i] ? "冷卻 " + a.cooldowns[i] : s.attribute + " · " + s.base_power}</small>` : ""}</button>`).join("")}</div>
+<p id="hint">點選技能帶入指令。冷卻按自身行動計算，替補期間暫停。</p>
 <div class="send"><input id="cmd" required maxlength="200" autocomplete="off" placeholder="${mode === "ai" ? "例如：繞過貨櫃，從側面突襲" : "輸入技能名稱或按上方快捷鍵"}"><button class="cta">送出　↗</button></div></form>`
 }</section>
 <aside><small>COMBAT LOG　 /　 戰況</small>${
@@ -188,7 +207,7 @@ try {
   if (key) {
     try {
       battle = await api("/api/battles/" + key);
-      selected = battle.player.map((u) => u.id);
+      selected = battle.lineup;
       mode = battle.mode;
       arena();
     } catch (e) {

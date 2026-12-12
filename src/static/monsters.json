@@ -29,33 +29,53 @@
       ],
       "description": "胸腔植入非法熱聲共振爐，奔馳時會沿街道釋出低頻爆音；性格狂放，越接近系統過載越顯得亢奮。",
       "team_role": [
-        "近戰突破",
-        "攻擊強化"
+        "破陣",
+        "狂戰"
       ],
       "skills": [
         {
           "name": "震頻破陣",
           "attribute": "鳴",
-          "type": "攻擊",
-          "description": "朝指定方向釋出扇形低頻震波，造成傷害並推動目標；可依指令集中成單點重擊，或掃過掩體與狹窄通道。"
+          "type": "標記",
+          "description": "威力 20，冷卻 0 次行動。標記敵方，下次受擊額外扣 6 HP。",
+          "base_power": 20,
+          "cooldown": 0,
+          "effects": [
+            "mark"
+          ]
         },
         {
           "name": "爐核獵衝",
           "attribute": "灼",
           "type": "攻擊",
-          "description": "鎖定目標或指定路徑高速突進，以灼熱裝甲撞擊沿途敵人；可命令牠轉彎追擊、撞向障礙物，或在命中前緊急煞停。"
+          "description": "威力 25，冷卻 1 次行動。自身 HP ≤ 45 時威力 +10。",
+          "base_power": 25,
+          "cooldown": 1,
+          "effects": [
+            "rage"
+          ]
         },
         {
           "name": "熔跡引爆",
           "attribute": "灼",
           "type": "攻擊",
-          "description": "奔跑時留下可燃熔跡，並能依指令立即引爆、延後引爆或串連成封鎖線，傷害踏入區域的敵人。"
+          "description": "威力 24，冷卻 1 次行動。對標記目標威力 +10。",
+          "base_power": 24,
+          "cooldown": 1,
+          "effects": [
+            "hunt"
+          ]
         },
         {
           "name": "暴走回授",
           "attribute": "鳴",
-          "type": "支援",
-          "description": "吸收附近碰撞、爆炸與技能噪音轉為輸出增幅；玩家可指定強化下一次攻擊的威力、範圍或擊退效果。"
+          "type": "強化",
+          "description": "威力 12，冷卻 2 次行動。自身下次攻擊 +50%。",
+          "base_power": 12,
+          "cooldown": 2,
+          "effects": [
+            "boost"
+          ]
         }
       ]
     },
@@ -73,34 +93,55 @@
       ],
       "description": "由液態奈米膜與隱形投影器構成，經常潛伏在高樓冷卻霧層；個性寡言多疑，習慣在敵人察覺前完成封鎖。",
       "team_role": [
-        "隱蔽",
-        "控場",
-        "行動干擾"
+        "潛襲",
+        "干擾"
       ],
       "skills": [
         {
           "name": "霧刃游襲",
           "attribute": "潮",
           "type": "攻擊",
-          "description": "將冷霧壓縮成數道水刃，沿指定弧線或夾角切向目標；水刃可繞過障礙、交叉夾擊或集中穿透單一位置。"
+          "description": "威力 17，冷卻 0 次行動。若敵方已受控，獲得防守。",
+          "base_power": 17,
+          "cooldown": 0,
+          "effects": [
+            "mist"
+          ]
         },
         {
           "name": "幽層穿刺",
           "attribute": "幽",
           "type": "攻擊",
-          "description": "短暫淡出感測範圍，從指定陰影、霧區或敵人背後現身突刺；若出口遭封鎖，則改以幽能衝擊穿透目標。"
+          "description": "威力 25，冷卻 1 次行動。無視並消耗防守。",
+          "base_power": 25,
+          "cooldown": 1,
+          "effects": [
+            "pierce"
+          ]
         },
         {
           "name": "凝露伏雷",
           "attribute": "潮",
-          "type": "攻擊",
-          "description": "在地面、牆面或敵方裝備上凝結冷液雷點，可設定接近、受擊或連鎖觸發，爆開後造成傷害與短暫減速。"
+          "type": "控制",
+          "description": "威力 15，冷卻 1 次行動。標記敵方，下次受擊額外扣 6 HP。敵方下次攻擊減半。",
+          "base_power": 15,
+          "cooldown": 1,
+          "effects": [
+            "mark",
+            "slow"
+          ]
         },
         {
           "name": "靜默折域",
           "attribute": "幽",
           "type": "控制",
-          "description": "扭曲一小塊戰場的聲音與訊號傳遞，可用來遮蔽己方行動、切斷敵方指令，或讓攻擊從錯誤方向被感知。"
+          "description": "威力 13，冷卻 2 次行動。敵方下次攻擊減半。先清除自身受控、標記與腐蝕。",
+          "base_power": 13,
+          "cooldown": 2,
+          "effects": [
+            "slow",
+            "cleanse"
+          ]
         }
       ]
     },
@@ -116,34 +157,51 @@
       ],
       "description": "全身覆有可重組的陶金裝甲板，受擊後會依彈道自動調整排列；性格沉著頑固，被寫入的防線座標從不輕易撤銷。",
       "team_role": [
-        "防禦",
-        "地形阻擋",
-        "前排承傷"
+        "護衛",
+        "反擊"
       ],
       "skills": [
         {
           "name": "地層衝城",
           "attribute": "礦",
           "type": "攻擊",
-          "description": "以鑽樁撞擊地面，讓岩層沿指定路徑隆起衝撞；可形成直線突襲、環形震波，或把敵人頂向牆面與陷阱。"
+          "description": "威力 24，冷卻 0 次行動。",
+          "base_power": 24,
+          "cooldown": 0,
+          "effects": []
         },
         {
           "name": "碎甲折射",
           "attribute": "礦",
           "type": "攻擊",
-          "description": "射出可回收的陶金甲片，甲片會在硬質表面反彈；玩家可指定反彈角度，攻擊掩體後方或多次命中同一目標。"
+          "description": "威力 23，冷卻 1 次行動。自身有防守或 HP ≤ 50 時威力 +9。",
+          "base_power": 23,
+          "cooldown": 1,
+          "effects": [
+            "riposte"
+          ]
         },
         {
           "name": "磁震壓制",
           "attribute": "礦",
           "type": "攻擊",
-          "description": "對指定區域施加脈衝磁震，傷害並擾亂含金屬構造的目標；可選擇向中心拉扯、向外排斥或固定在原地。"
+          "description": "威力 18，冷卻 1 次行動。先解除敵方防守與強化。",
+          "base_power": 18,
+          "cooldown": 1,
+          "effects": [
+            "strip"
+          ]
         },
         {
           "name": "戰線重構",
           "attribute": "礦",
           "type": "防禦",
-          "description": "重新排列裝甲與地面碎石，可強化正面、包覆友軍，或立起短暫掩體；改變防禦方向時會露出其他區域。"
+          "description": "威力 14，冷卻 2 次行動。獲得防守，下次受擊減傷 60%。",
+          "base_power": 14,
+          "cooldown": 2,
+          "effects": [
+            "guard"
+          ]
         }
       ]
     },
@@ -159,34 +217,54 @@
       ],
       "description": "脊尾裝有渦輪風囊與向量噴嘴，能在狹窄巷道高速折返；好奇又躁動，經常擅自改寫預定移動路線。",
       "team_role": [
-        "高速移動",
         "突襲",
-        "位置調整"
+        "接力"
       ],
       "skills": [
         {
           "name": "向量裂爪",
           "attribute": "嵐",
-          "type": "攻擊",
-          "description": "利用多次短距離噴射改變攻擊角度，以風刃爪擊連續切入；玩家可指定之字形追擊、繞背或只切斷特定部位。"
+          "type": "標記",
+          "description": "威力 22，冷卻 0 次行動。標記敵方，下次受擊額外扣 6 HP。",
+          "base_power": 22,
+          "cooldown": 0,
+          "effects": [
+            "mark"
+          ]
         },
         {
           "name": "真空墜擊",
           "attribute": "嵐",
           "type": "攻擊",
-          "description": "抽離落點上方空氣後高速俯衝，撞擊時產生真空爆裂；可改變落點大小，以集中破甲或掀飛周圍敵人。"
+          "description": "威力 25，冷卻 1 次行動。對標記目標威力 +10。",
+          "base_power": 25,
+          "cooldown": 1,
+          "effects": [
+            "hunt"
+          ]
         },
         {
           "name": "奪風迴旋",
           "attribute": "嵐",
           "type": "攻擊",
-          "description": "奪取目標周圍氣流形成旋刃，傷害並拖動敵人；可命令旋刃環繞自己、追蹤單一目標或把敵人捲向指定方向。"
+          "description": "威力 20，冷卻 1 次行動。奪取敵方強化並立即用於本擊。",
+          "base_power": 20,
+          "cooldown": 1,
+          "effects": [
+            "steal"
+          ]
         },
         {
           "name": "尾流接力",
           "attribute": "嵐",
-          "type": "支援",
-          "description": "在移動路徑留下短暫高速氣流，自己或友軍可沿線加速；亦可逆向吹送，干擾追兵、投射物與場上霧氣。"
+          "type": "接力",
+          "description": "威力 14，冷卻 2 次行動。攻擊後換下一位隊友上場。下一位隊友獲得強化。",
+          "base_power": 14,
+          "cooldown": 2,
+          "effects": [
+            "pivot",
+            "boostNext"
+          ]
         }
       ]
     },
@@ -204,34 +282,55 @@
       ],
       "description": "巨殼是一座移動式生態伺服器，培養槽內運行苔蘚、菌網與修復植體；性格溫和遲緩，偏好用長時間封鎖瓦解敵方攻勢。",
       "team_role": [
-        "防守",
-        "治療",
-        "友軍牽引"
+        "醫護",
+        "輪替"
       ],
       "skills": [
         {
           "name": "藤纜絞陣",
           "attribute": "芽",
-          "type": "攻擊",
-          "description": "從殼上射出多條生物纜索，纏住並勒擊指定目標；可分散牽制多人、集中拉倒重型敵人，或借固定物改變拉扯方向。"
+          "type": "控制",
+          "description": "威力 16，冷卻 0 次行動。敵方下次攻擊減半。",
+          "base_power": 16,
+          "cooldown": 0,
+          "effects": [
+            "slow"
+          ]
         },
         {
           "name": "城殼碾行",
           "attribute": "礦",
           "type": "攻擊",
-          "description": "將巨殼鎖定為攻城姿態向指定路徑推進，碾壓並推開敵人；可撞毀障礙、護送友軍或把目標逼進死角。"
+          "description": "威力 22，冷卻 1 次行動。自身有防守或 HP ≤ 50 時威力 +9。",
+          "base_power": 22,
+          "cooldown": 1,
+          "effects": [
+            "riposte"
+          ]
         },
         {
           "name": "孢艙轟植",
           "attribute": "芽",
           "type": "攻擊",
-          "description": "拋射會爆裂的種莢艙，命中後造成衝擊並迅速長出纏繞植體；可指定空爆、黏附目標或落地形成伏擊點。"
+          "description": "威力 20，冷卻 1 次行動。回復本擊實際傷害的 40%。",
+          "base_power": 20,
+          "cooldown": 1,
+          "effects": [
+            "siphon"
+          ]
         },
         {
           "name": "生態迴路",
           "attribute": "芽",
-          "type": "支援",
-          "description": "把場上的植體、藤纜與孢艙連成修復網路，可選擇治療友軍、補強掩體，或消耗整個網路強化下一次芽屬性攻擊。"
+          "type": "接力",
+          "description": "威力 10，冷卻 2 次行動。先清除自身受控、標記與腐蝕。回復 15 HP。攻擊後換下一位隊友上場。",
+          "base_power": 10,
+          "cooldown": 2,
+          "effects": [
+            "cleanse",
+            "heal",
+            "pivot"
+          ]
         }
       ]
     },
@@ -249,34 +348,55 @@
       ],
       "description": "翼面覆有軍規光子稜片，可將都市霓虹與日照重組為切割光束；性格高傲潔癖，將雜訊與污染視為必須清除的錯誤。",
       "team_role": [
-        "遠距離輸出",
-        "範圍攻擊",
-        "空中機動"
+        "狙擊",
+        "掃場"
       ],
       "skills": [
         {
           "name": "稜光齊射",
           "attribute": "輝",
           "type": "攻擊",
-          "description": "由翼面射出多束可調角度的光線；玩家可指定分散追擊、交叉封路，或把所有光束匯聚於一點穿透裝甲。"
+          "description": "威力 26，冷卻 0 次行動。對標記目標威力 +10。",
+          "base_power": 26,
+          "cooldown": 0,
+          "effects": [
+            "hunt"
+          ]
         },
         {
           "name": "曙線掃掠",
           "attribute": "輝",
-          "type": "攻擊",
-          "description": "投射一條持續移動的高能切線，可依指令水平掃過、垂直斬落，或沿地形邊緣折射攻擊掩體後方。"
+          "type": "掃場",
+          "description": "威力 19，冷卻 1 次行動。敵方下一位隊友扣 10 HP，最低留 1。",
+          "base_power": 19,
+          "cooldown": 1,
+          "effects": [
+            "splash"
+          ]
         },
         {
           "name": "風鏡反擊",
           "attribute": "嵐",
-          "type": "攻擊",
-          "description": "以旋風與稜片偏轉來襲物體，再朝指定目標反射出去；可反制投射物、吹回霧氣，或把碎片轉成散射攻擊。"
+          "type": "防禦",
+          "description": "威力 19，冷卻 1 次行動。自身有防守或 HP ≤ 50 時威力 +9。獲得防守，下次受擊減傷 60%。",
+          "base_power": 19,
+          "cooldown": 1,
+          "effects": [
+            "riposte",
+            "guard"
+          ]
         },
         {
           "name": "鏡天佈陣",
           "attribute": "輝",
-          "type": "防禦",
-          "description": "在空中配置數面短暫光鏡，可遮蔽本體、製造假位置，或為後續光束提供折射節點；光鏡遭破壞時會閃爆。"
+          "type": "標記",
+          "description": "威力 15，冷卻 2 次行動。標記敵方，下次受擊額外扣 6 HP。先解除敵方防守與強化。",
+          "base_power": 15,
+          "cooldown": 2,
+          "effects": [
+            "mark",
+            "strip"
+          ]
         }
       ]
     },
@@ -294,34 +414,55 @@
       ],
       "description": "源自廢棄擴增實境網路的液態異體，觸腕能篡改視覺圖層與敵我標記；個性狡詐多變，熱衷讓對手攻擊不存在的目標。",
       "team_role": [
-        "幻象誘導",
-        "負面狀態",
-        "視野干擾"
+        "腐蝕",
+        "逆轉"
       ],
       "skills": [
         {
           "name": "腐碼墨槍",
           "attribute": "蝕",
-          "type": "攻擊",
-          "description": "把腐蝕奈米墨壓縮成長槍射出，穿透後在目標上留下可擴散的腐碼；可指定貫穿多敵、黏附裝備或在途中爆散。"
+          "type": "腐蝕",
+          "description": "威力 21，冷卻 0 次行動。施加腐蝕，接下來兩次受擊各額外扣 5 HP。",
+          "base_power": 21,
+          "cooldown": 0,
+          "effects": [
+            "rot"
+          ]
         },
         {
           "name": "偽影絞殺",
           "attribute": "幽",
           "type": "攻擊",
-          "description": "製造數個假體包圍目標，其中一個轉為實體觸腕發動絞擊；玩家可指定假體誘導方向與真正攻擊的出現時機。"
+          "description": "威力 26，冷卻 1 次行動。敵方有腐蝕或受控時威力 +10。",
+          "base_power": 26,
+          "cooldown": 1,
+          "effects": [
+            "exploit"
+          ]
         },
         {
           "name": "惡性潑墨",
           "attribute": "蝕",
-          "type": "攻擊",
-          "description": "將帶有異常程式的墨液潑向區域，直接造成傷害，並能引燃、導電或黏附在地形上，配合其他源質產生不同效果。"
+          "type": "腐蝕",
+          "description": "威力 13，冷卻 1 次行動。施加腐蝕，接下來兩次受擊各額外扣 5 HP。敵方下一位隊友扣 10 HP，最低留 1。",
+          "base_power": 13,
+          "cooldown": 1,
+          "effects": [
+            "rot",
+            "splash"
+          ]
         },
         {
           "name": "幽名竄改",
           "attribute": "幽",
           "type": "控制",
-          "description": "暫時竄改感測系統中的敵我標記與目標優先序，可讓敵方鎖定假體、誤判位置，或忽略真正的攻擊來源。"
+          "description": "威力 12，冷卻 2 次行動。敵方下次攻擊減半。奪取敵方強化並立即用於本擊。",
+          "base_power": 12,
+          "cooldown": 2,
+          "effects": [
+            "slow",
+            "steal"
+          ]
         }
       ]
     },
@@ -339,34 +480,54 @@
       ],
       "description": "六足內建節拍處理器與金屬共鳴弦，移動本身就是一套戰術演算；性格精準偏執，任何延遲與失拍都會觸發攻擊性校正。",
       "team_role": [
-        "節奏連擊",
-        "技能打斷",
-        "異常解除"
+        "淨化",
+        "連擊"
       ],
       "skills": [
         {
           "name": "六軸震拍",
           "attribute": "鳴",
-          "type": "攻擊",
-          "description": "六足依序敲出可編排的震波節奏；玩家可指定快慢、間隔與方向，形成連擊、延遲爆點或封鎖敵人移動節拍。"
+          "type": "淨化",
+          "description": "威力 23，冷卻 0 次行動。先清除自身受控、標記與腐蝕。",
+          "base_power": 23,
+          "cooldown": 0,
+          "effects": [
+            "cleanse"
+          ]
         },
         {
           "name": "弦刃列陣",
           "attribute": "機",
           "type": "攻擊",
-          "description": "彈射數條高張力金屬弦，切割直線上的敵人；弦可固定於牆面形成交叉刃網，也能收回時再次造成傷害。"
+          "description": "威力 25，冷卻 1 次行動。上次出招為六軸震拍時威力 +8。",
+          "base_power": 25,
+          "cooldown": 1,
+          "effects": [
+            "tempo"
+          ]
         },
         {
           "name": "共振逆相",
           "attribute": "鳴",
           "type": "攻擊",
-          "description": "分析目標正在產生的震動後，以反向頻率引爆結構弱點；可針對裝甲、地面、護盾或蓄力中的技能。"
+          "description": "威力 22，冷卻 1 次行動。先解除敵方防守與強化。",
+          "base_power": 22,
+          "cooldown": 1,
+          "effects": [
+            "strip"
+          ]
         },
         {
           "name": "節拍覆寫",
           "attribute": "機",
-          "type": "支援",
-          "description": "重新安排自己或友軍的行動節奏，可提前銜接下一招、延後躲避時機，或讓多個技能在同一拍同步發動。"
+          "type": "強化",
+          "description": "威力 13，冷卻 2 次行動。先清除自身受控、標記與腐蝕。自身下次攻擊 +50%。",
+          "base_power": 13,
+          "cooldown": 2,
+          "effects": [
+            "cleanse",
+            "boost"
+          ]
         }
       ]
     },
@@ -382,34 +543,54 @@
       ],
       "description": "遊走於企業廢料場的模組化拾荒獸，尾部可將殘骸即時列印成武器或工具；性格機靈現實，堅信任何垃圾都只是尚未編譯的資源。",
       "team_role": [
-        "臨場改裝",
-        "戰術支援",
-        "資源回收"
+        "拆解",
+        "補給"
       ],
       "skills": [
         {
           "name": "廢件散炮",
           "attribute": "機",
           "type": "攻擊",
-          "description": "把現場金屬與零件即時打造成彈藥，可依材料改為穿甲彈、跳彈或近距離碎片彈；彈道由玩家指定。"
+          "description": "威力 25，冷卻 0 次行動。每位已退場的我方隊友使威力 +5。",
+          "base_power": 25,
+          "cooldown": 0,
+          "effects": [
+            "salvage"
+          ]
         },
         {
           "name": "磁索摔投",
           "attribute": "機",
           "type": "攻擊",
-          "description": "射出磁索勾住敵人、武器或地形，再依指令拉近、甩向指定位置，或借力讓自己高速位移並撞擊目標。"
+          "description": "威力 24，冷卻 1 次行動。先解除敵方防守與強化。",
+          "base_power": 24,
+          "cooldown": 1,
+          "effects": [
+            "strip"
+          ]
         },
         {
           "name": "戰地快印",
           "attribute": "機",
-          "type": "攻擊",
-          "description": "現場列印一次性攻擊模組，可選擇小型砲塔、彈射陷阱或爆裂無人機；模組效能取決於可回收的材料。"
+          "type": "支援",
+          "description": "威力 16，冷卻 1 次行動。下一位隊友獲得防守。",
+          "base_power": 16,
+          "cooldown": 1,
+          "effects": [
+            "guardNext"
+          ]
         },
         {
           "name": "熱拆重組",
           "attribute": "機",
-          "type": "支援",
-          "description": "拆除自己或場上的機械零件重新組裝，可修補裝甲、替換受損模組，或犧牲防禦強化下一次機屬性攻擊。"
+          "type": "治療",
+          "description": "威力 15，冷卻 2 次行動。回復 15 HP。先清除自身受控、標記與腐蝕。",
+          "base_power": 15,
+          "cooldown": 2,
+          "effects": [
+            "heal",
+            "cleanse"
+          ]
         }
       ]
     },
@@ -427,34 +608,54 @@
       ],
       "description": "鹿角是一組活體天線，寄生菌網能攔截神經訊號並改寫周邊生態；外表安靜溫馴，對自己的網域卻有極端排他性。",
       "team_role": [
-        "區域控制",
-        "持續削弱",
-        "條件治療"
+        "寄生",
+        "引爆"
       ],
       "skills": [
         {
           "name": "腐根穿刺",
           "attribute": "蝕",
-          "type": "攻擊",
-          "description": "讓菌絲從指定地點破土穿刺，可追蹤腳步、繞過掩體或同時從多點夾擊；命中後會削弱目標的行動能力。"
+          "type": "腐蝕",
+          "description": "威力 18，冷卻 0 次行動。施加腐蝕，接下來兩次受擊各額外扣 5 HP。",
+          "base_power": 18,
+          "cooldown": 0,
+          "effects": [
+            "rot"
+          ]
         },
         {
           "name": "孢雷鏈爆",
           "attribute": "蝕",
           "type": "攻擊",
-          "description": "引爆預先散布的孢囊，爆炸會沿菌網傳遞；玩家可選擇依序追擊、同時爆破，或保留部分節點作為誘餌。"
+          "description": "威力 22，冷卻 1 次行動。消耗全部腐蝕，每層威力 +9，取代本次腐蝕額外傷害。",
+          "base_power": 22,
+          "cooldown": 1,
+          "effects": [
+            "detonate"
+          ]
         },
         {
           "name": "寄生轉接",
           "attribute": "芽",
           "type": "攻擊",
-          "description": "把活體菌絲接上目標，吸收其能量後轉送至另一處；可抽取敵人並傷害，也能將能量注入植體，使其暴長撞擊周圍。"
+          "description": "威力 18，冷卻 1 次行動。敵方有腐蝕時回復 16 HP。",
+          "base_power": 18,
+          "cooldown": 1,
+          "effects": [
+            "drain"
+          ]
         },
         {
           "name": "菌網路由",
           "attribute": "芽",
-          "type": "控制",
-          "description": "在戰場部署相連菌網，可感知踏入者、限制移動並傳遞其他技能；玩家可隨時切斷某段，避免敵人反向利用。"
+          "type": "腐蝕",
+          "description": "威力 15，冷卻 2 次行動。施加腐蝕，接下來兩次受擊各額外扣 5 HP。下一位隊友回復 18 HP。",
+          "base_power": 15,
+          "cooldown": 2,
+          "effects": [
+            "rot",
+            "healNext"
+          ]
         }
       ]
     },
@@ -472,34 +673,54 @@
       ],
       "description": "甲殼內封裝冷卻液與微型聚熱核心，能以雙相循環製造爆發蒸壓；性格暴躁直接，但核心降溫後會立刻恢復精密判斷。",
       "team_role": [
-        "範圍爆發",
-        "近戰輸出",
-        "狀態調節"
+        "切換",
+        "爆發"
       ],
       "skills": [
         {
           "name": "蒸壓鉗砲",
           "attribute": "灼",
           "type": "攻擊",
-          "description": "以高壓蒸氣驅動巨鉗猛擊，或把蒸壓集中射出；可指定近身夾擊、直線衝擊，或利用反作用力改變自身位置。"
+          "description": "威力 24，冷卻 0 次行動。上次出招為冷媒切流時威力 +7。",
+          "base_power": 24,
+          "cooldown": 0,
+          "effects": [
+            "heat"
+          ]
         },
         {
           "name": "冷媒切流",
           "attribute": "潮",
           "type": "攻擊",
-          "description": "噴射高速冷媒形成水刃，切割並急速降溫目標；可掃射地面製造滑區，或冷卻灼熱物體使其脆裂。"
+          "description": "威力 23，冷卻 1 次行動。上次出招為蒸壓鉗砲時使敵方下次攻擊減半。",
+          "base_power": 23,
+          "cooldown": 1,
+          "effects": [
+            "chill"
+          ]
         },
         {
           "name": "雙相熱震",
           "attribute": "灼",
           "type": "攻擊",
-          "description": "先對目標加熱或降溫，再立刻施加相反溫度造成熱震爆裂；玩家可指定作用順序，並利用場上既有溫度提高效果。"
+          "description": "威力 21，冷卻 1 次行動。上次出招為冷媒切流時威力 +13。",
+          "base_power": 21,
+          "cooldown": 1,
+          "effects": [
+            "shock"
+          ]
         },
         {
           "name": "壓差換相",
           "attribute": "潮",
-          "type": "支援",
-          "description": "調整體內冷熱循環，把累積的過熱、低溫或壓力轉移至下一個技能，也可排放到地形形成蒸氣幕或冷凝區。"
+          "type": "防禦",
+          "description": "威力 14，冷卻 2 次行動。先清除自身受控、標記與腐蝕。獲得防守，下次受擊減傷 60%。",
+          "base_power": 14,
+          "cooldown": 2,
+          "effects": [
+            "cleanse",
+            "guard"
+          ]
         }
       ]
     },
@@ -518,33 +739,55 @@
       "description": "皮下植入發光晶礫與追蹤感測器，疾行時會留下可供友軍讀取的光學路徑；性格張揚自信，總想佔據監控畫面的正中央。",
       "team_role": [
         "偵察",
-        "機動輸出",
-        "隱蔽揭露"
+        "接力"
       ],
       "skills": [
         {
           "name": "晶礫追跡彈",
           "attribute": "礦",
-          "type": "攻擊",
-          "description": "射出會黏附並發光的晶礫，傷害並持續標記目標；可讓後續攻擊追蹤標記、沿標記反彈，或引爆所有晶礫。"
+          "type": "標記",
+          "description": "威力 20，冷卻 0 次行動。標記敵方，下次受擊額外扣 6 HP。",
+          "base_power": 20,
+          "cooldown": 0,
+          "effects": [
+            "mark"
+          ]
         },
         {
           "name": "光軌撞擊",
           "attribute": "輝",
           "type": "攻擊",
-          "description": "先畫出一條可轉折的光學路徑，再沿線高速衝撞；玩家可指定中途折返、擦身誘敵，或在終點改成範圍爆閃。"
+          "description": "威力 25，冷卻 1 次行動。對標記目標威力 +10。",
+          "base_power": 25,
+          "cooldown": 1,
+          "effects": [
+            "hunt"
+          ]
         },
         {
           "name": "彗尾晶掃",
           "attribute": "礦",
-          "type": "攻擊",
-          "description": "硬化尾部晶格後橫掃，可擊碎地形、撥回投射物或把散落晶礫掃向敵人，形成二次散射傷害。"
+          "type": "掃場",
+          "description": "威力 18，冷卻 1 次行動。先解除敵方防守與強化。敵方下一位隊友扣 10 HP，最低留 1。",
+          "base_power": 18,
+          "cooldown": 1,
+          "effects": [
+            "strip",
+            "splash"
+          ]
         },
         {
           "name": "稜標導引",
           "attribute": "輝",
-          "type": "支援",
-          "description": "在場上放置可見或隱藏的光學標記，供自己與友軍校正路徑、共享視野，並讓部分技能改以標記點為起點或終點。"
+          "type": "接力",
+          "description": "威力 12，冷卻 2 次行動。標記敵方，下次受擊額外扣 6 HP。攻擊後換下一位隊友上場。下一位隊友獲得防守。",
+          "base_power": 12,
+          "cooldown": 2,
+          "effects": [
+            "mark",
+            "pivot",
+            "guardNext"
+          ]
         }
       ]
     }
