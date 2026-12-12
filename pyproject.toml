@@ -1,19 +1,21 @@
 [project]
 name = "utterkin"
-version = "0.1.0"
-description = "Add your description here"
+version = "0.2.0"
+description = "Utterkin natural language creature battles"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "fastapi>=0.138.0",
-    "pydantic>=2.13.4",
-    "pydantic-settings>=2.14.2",
-    "uvicorn>=0.38.0",
+    "fastapi>=0.168.0",
+    "httpx>=0.28.1",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "uvicorn>=0.56.0",
 ]
 
 [dependency-groups]
 dev = [
-    "mypy>=1.15.0",
-    "pre-commit>=4.4.0",
-    "ruff>=0.14.6",
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
+    "ruff>=0.17.7",
 ]
+
